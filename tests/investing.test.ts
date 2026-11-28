@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeDeal, estimateArv, homeBuyerMath, estimateRehab, monthlyPayment, parseListingText } from "../src/lib/analyze";
+import { analyzeDeal, commercialMath, estimateArv, homeBuyerMath, estimateRehab, monthlyPayment, parseListingText } from "../src/lib/analyze";
 
 describe("estimateRehab", () => {
   it("uses condition × sqft × regional factor with a 10% contingency", () => {
@@ -115,5 +115,25 @@ describe("homeBuyerMath", () => {
   });
   it("drops PMI at 20% down", () => {
     expect(homeBuyerMath({ purchasePrice: 200000, downPaymentPct: 20 }, 0, null).pmi).toBe(0);
+  });
+});
+
+describe("commercialMath", () => {
+  it("computes NOI, cap rate and value at the market cap rate", () => {
+    const r = commercialMath({ price: 800000, grossRentYear: 120000, vacancyPct: 10, expensesYear: 38000, marketCapRatePct: 8 });
+    expect(r.collectedRent).toBe(108000);
+    expect(r.noi).toBe(70000);
+    expect(r.capRatePct).toBe(8.8);
+    expect(r.valueAtMarketCap).toBe(875000);
+    expect(r.maxOffer).toBe(875000);
+    expect(r.debtServiceYear).toBe(Math.round(monthlyPayment(600000, 7.5, 25) * 12));
+    expect(r.cashFlowYear).toBe(r.noi - r.debtServiceYear);
+  });
+  it("uses an expense percentage when expenses are blank and subtracts repairs from the max offer", () => {
+    const r = commercialMath({ price: 500000, grossRentYear: 60000, vacancyPct: 0, expensePct: 40, repairs: 50000, marketCapRatePct: 7.2 });
+    expect(r.noi).toBe(36000);
+    expect(r.valueAtMarketCap).toBe(500000);
+    expect(r.maxOffer).toBe(450000);
+    expect(r.grade).toBe("pass");
   });
 });

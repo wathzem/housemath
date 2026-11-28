@@ -455,3 +455,67 @@ export function homeBuyerMath(i: DealInputs & { downPaymentPct?: number }, rehab
     equityAfterRepairs: arv != null ? round(arv - price - rehabTotal) : null,
   };
 }
+
+/* ---------- Commercial buildings (income property) ---------- */
+
+export type CommercialInputs = {
+  price: number;
+  grossRentYear: number; // all rent if fully leased, per year
+  vacancyPct?: number; // default 10
+  expensesYear?: number | null; // taxes, insurance, repairs, management, utilities the owner pays
+  expensePct?: number; // used when expensesYear is empty, % of collected rent, default 35
+  repairs?: number; // money needed up front to fix it
+  marketCapRatePct?: number; // what similar buildings sell at, default 7.5
+  downPaymentPct?: number; // default 25
+  ratePct?: number; // default 7.5
+  years?: number; // amortization, default 25
+};
+
+export type CommercialResult = {
+  collectedRent: number;
+  expenses: number;
+  noi: number; // net operating income per year
+  capRatePct: number; // NOI / (price + repairs)
+  valueAtMarketCap: number; // what the building is worth at the market cap rate
+  maxOffer: number; // value at market cap rate minus repairs
+  loan: number;
+  debtServiceYear: number;
+  cashFlowYear: number;
+  cashNeeded: number;
+  cashOnCashPct: number;
+  dscr: number | null;
+  grade: "strong" | "maybe" | "pass" | "incomplete";
+};
+
+export function commercialMath(c: CommercialInputs): CommercialResult {
+  const collected = c.grossRentYear * (1 - n(c.vacancyPct, 10) / 100);
+  const expenses = c.expensesYear != null && c.expensesYear > 0 ? c.expensesYear : collected * (n(c.expensePct, 35) / 100);
+  const noi = collected - expenses;
+  const repairs = n(c.repairs, 0);
+  const allIn = c.price + repairs;
+  const cap = n(c.marketCapRatePct, 7.5) / 100;
+  const value = cap > 0 ? noi / cap : 0;
+  const down = c.price * (n(c.downPaymentPct, 25) / 100);
+  const loan = c.price - down;
+  const debt = monthlyPayment(loan, n(c.ratePct, 7.5), n(c.years, 25)) * 12;
+  const cashFlow = noi - debt;
+  const cashNeeded = down + repairs + c.price * 0.03;
+  const maxOffer = value - repairs;
+  const grade: CommercialResult["grade"] =
+    c.price <= 0 || c.grossRentYear <= 0 ? "incomplete" : c.price <= maxOffer && cashFlow > 0 ? "strong" : c.price <= maxOffer * 1.1 && cashFlow >= 0 ? "maybe" : "pass";
+  return {
+    collectedRent: round(collected),
+    expenses: round(expenses),
+    noi: round(noi),
+    capRatePct: allIn > 0 ? Math.round((noi / allIn) * 1000) / 10 : 0,
+    valueAtMarketCap: round(value),
+    maxOffer: round(maxOffer),
+    loan: round(loan),
+    debtServiceYear: round(debt),
+    cashFlowYear: round(cashFlow),
+    cashNeeded: round(cashNeeded),
+    cashOnCashPct: cashNeeded > 0 ? Math.round((cashFlow / cashNeeded) * 1000) / 10 : 0,
+    dscr: debt > 0 ? Math.round((noi / debt) * 100) / 100 : null,
+    grade,
+  };
+}
