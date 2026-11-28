@@ -3,9 +3,19 @@
 Decided by Ali on 2026-11-28: no free plan. Every membership (today's $19 plan and any future tiers) starts with a **7-day free trial, card required at sign-up, then charged automatically when the trial ends. Cancel anytime.**
 Visitors can still use the calculator and see the first 3 houses of a search as a teaser. Everything else needs the membership.
 
+## Plans (2026-11-28)
+
+| Plan | Monthly | Yearly (paid once) | Areas | Highlights |
+|---|---|---|---|---|
+| Starter | $19 | $144 ($12/mo) | 1 | Every house scored, daily email of new deals |
+| Pro (most popular) | $49 | $348 ($29/mo) | 5 | Same-day and price-drop alerts, foreclosure filters, address auto-fill, reports |
+| Investor | $99 | $708 ($59/mo) | 15 | Fastest alerts, county auctions, commercial, priority help |
+
+Prices are a starting point modeled on similar deal-alert tools; Ali can change them. Data cost check: RentCast Foundation is $74/mo for 1,000 requests, and each ZIP is fetched at most once a day and shared by every member watching it.
+
 ## How it will work (Stripe)
 
-- One Stripe Product, "HouseFlip membership", with a $19/month recurring Price.
+- One Stripe Product per plan (Starter, Pro, Investor), each with a monthly and a yearly recurring Price.
 - The 7-day trial: Stripe Checkout in subscription mode with `subscription_data.trial_period_days = 7` and `payment_method_collection: always`, so the card is saved at sign-up and charged $19 when the trial ends. Set the same trial on every plan's checkout, including future tiers. One trial per person (check email and card fingerprint) so people can't restart it.
 - Stripe Customer Portal for cancel, card changes and receipts. It cancels at the end of the paid month, so nobody is charged again after canceling.
 - A Stripe webhook (Netlify Function) keeps each account's status: `active`, `past_due`, `canceled`.

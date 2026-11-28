@@ -173,6 +173,27 @@ details.more[open] summary { margin-bottom: 12px; }
 .offer { display: inline-flex; align-items: center; gap: 14px; justify-self: start; text-decoration: none; color: var(--fg); padding: 10px 18px 10px 12px; border-radius: 18px; border: 1px solid var(--accent); background: var(--accent-soft); }
 .offer > .hl1 { font-family: var(--display); font-weight: 700; font-size: 40px; line-height: 1; }
 .offer b { display: block; font-size: 16px; } .offer small { display: block; font-size: 12.5px; color: var(--muted); }
+.billing { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--raised); border: 1px solid var(--line); margin: 6px 0 18px; }
+.billing button { white-space: nowrap; display: inline-flex; align-items: center; appearance: none; border: 0; background: none; font: inherit; font-weight: 600; color: var(--muted); padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+.billing button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.billing .save { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--good-soft); color: var(--good); margin-left: 4px; }
+.billing button[aria-pressed="true"] .save { background: rgba(255,255,255,.22); color: inherit; }
+.tiers { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); align-items: stretch; }
+.tier { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 24px 22px; display: grid; gap: 10px; align-content: start; }
+.tier.popular { border: 2px solid var(--accent); box-shadow: 0 24px 50px -24px color-mix(in srgb, var(--accent) 60%, transparent); }
+.tier.picked { outline: 3px solid color-mix(in srgb, var(--accent) 35%, transparent); outline-offset: 3px; }
+.tier .badge { position: absolute; top: -13px; left: 22px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+.tier h3 { font-size: 22px; }
+.tier p { margin: 0; }
+.tier-for { color: var(--muted); font-size: 14px; }
+.tier-price { color: var(--muted); } .tier-price .num { font-size: 42px; color: var(--fg); font-weight: 700; }
+.tier-bill { font-size: 13px; color: var(--faint); }
+.tier .btn { justify-self: stretch; text-align: center; }
+.tier:not(.popular) .btn { background: none; color: var(--accent); border: 1px solid var(--accent); }
+.tier ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 14px; color: var(--muted); }
+.tier li::before { content: "✓"; color: var(--good); font-weight: 700; margin-right: 8px; }
+.tier li b { color: var(--fg); font-weight: 600; }
+.signup { margin-top: 22px; max-width: 620px; }
 .plans.one { grid-template-columns: minmax(0, 620px); }
 .plan .renew { margin: 0; color: var(--fg); }
 .plan .terms { margin: 0; font-size: 13px; color: var(--muted); padding: 10px 12px; border-radius: 12px; background: var(--raised); }
@@ -464,9 +485,9 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     <div class="faq">
       <details><summary>Where do the houses come from?</summary><p>Homes listed for sale, from RentCast, a licensed property data provider. HouseFlip doesn't make up listings.</p></details>
       <details><summary>How does HouseFlip know a house is cheap?</summary><p>It compares the price per square foot with other homes for sale in the same ZIP, then subtracts the repair cost you choose. It's a starting point, so always check recent sales before you offer.</p></details>
-      <details><summary>What do I get in the free trial?</summary><p>Full access for 7 days: every house in every search, plus new features as they launch. You add a card when you sign up, and nothing is charged during the 7 days. After that it's $19 a month.</p></details>
+      <details><summary>What do I get in the free trial?</summary><p>Full access for 7 days: every house in every search, plus new features as they launch. You add a card when you sign up, and nothing is charged during the 7 days. After that you pay for the plan you picked, from $19 a month, or less if you pay yearly.</p></details>
       <details><summary>How do I cancel?</summary><p>Online, from your account page, in two clicks. No phone call. If you cancel during the 7-day trial, you're never charged.</p></details>
-      <details><summary>Will you remind me before I'm charged?</summary><p>Yes. We email you 3 days before your first $19 charge.</p></details>
+      <details><summary>Will you remind me before I'm charged?</summary><p>Yes. We email you 3 days before your first charge.</p></details>
       <details><summary>Is this financial advice?</summary><p>No. HouseFlip gives estimates to help you decide what to look at. Check repairs, value and loan terms with licensed pros before you buy.</p></details>
     </div>
   </div>
@@ -476,7 +497,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
       <h2>Ready to find your next deal?</h2>
       <p>Get every deal in your area <b>free for 7 days</b>.</p>
       <a class="btn big1" href="#pro">Start my free trial</a>
-      <p class="fine" style="margin:0">Then $19 a month. Cancel anytime.</p>
+      <p class="fine" style="margin:0">Then from $19 a month. Cancel anytime.</p>
     </div>
   </div>
 </section>
@@ -669,37 +690,74 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
 <section class="block view" id="pro">
   <div class="wrap">
     <h2>Every deal. <span class="hl1">7 days free.</span></h2>
-    <p class="lead">Anyone can scroll listing sites for hours. HouseFlip checks your area for you, runs the numbers on every new house, and only bothers you when one is worth a look.</p>
-    <div class="plans one">
-      <div class="plan pro">
-        <div class="plan-top"><h3>HouseFlip membership</h3><span class="tag hl">Opening soon</span></div>
-        <div class="dollar">
-          <p class="was">Try everything</p>
-          <p class="one">7 days free</p>
-          <p class="unlock">Every deal, every search, no charge for a week</p>
-        </div>
-        <p class="renew">Then $19 a month. Cancel anytime online in two clicks.</p>
+    <p class="lead">Pick a plan for after your free week. Every plan shows the numbers on every house. Bigger plans watch more areas and alert you faster.</p>
+    <div class="billing" role="group" aria-label="How you pay">
+      <button type="button" data-bill="month" aria-pressed="true">Monthly</button>
+      <button type="button" data-bill="year" aria-pressed="false">Yearly <span class="save">Save 40%</span></button>
+    </div>
+    <div class="tiers">
+      <div class="tier" data-tier="starter">
+        <h3>Starter</h3>
+        <p class="tier-for">For your first deal</p>
+        <p class="tier-price"><span class="num" data-m="19" data-y="12">$19</span> a month</p>
+        <p class="tier-bill" data-m="Billed monthly" data-y="$144 billed once a year">Billed monthly</p>
+        <button class="btn big1" type="button" data-pick="starter">Start 7-day free trial</button>
         <ul>
-          <li><b>Every deal in your area.</b> Search any ZIP code and see every home for sale, cheapest deals first, with max offer, repairs and profit.</li>
-          <li><b>Watch your areas for you.</b> Save several ZIP codes and HouseFlip checks them every day, so you see new deals first.</li>
-          <li><b>Alerts the same day.</b> An email when a new house matches what you want or a price drops into your range.</li>
-          <li><b>Auctions in one list.</b> Sheriff and tax sales gathered by county, with sale dates.</li>
-          <li><b>Values filled in for you.</b> Type an address and get the size, nearby sales and rent automatically.</li>
-          <li><b>Deal reports to share.</b> A clean one-page summary for a lender, partner or spouse.</li>
-          <li><b>Your deals everywhere.</b> Unlimited saved deals on your phone and computer.</li>
+          <li>Every house in <b>1 area</b> (ZIP code)</li>
+          <li>Max offer, repairs and profit on every house</li>
+          <li>Daily email of new deals</li>
+          <li>Calculator and unlimited saved deals</li>
         </ul>
-        <p class="terms" id="renewTerms">If you start today, you pay $0 now. When your free trial ends on <b class="renewDate"></b>, your card is charged $19, and then $19 every month until you cancel. We email you 3 days before your first charge. Cancel anytime from your account page before then and you pay nothing.</p>
-        <form class="wl" id="wlForm" name="pro-waitlist" method="POST" data-netlify="true" netlify-honeypot="company">
-          <input type="hidden" name="form-name" value="pro-waitlist">
-          <p hidden><label>Leave this empty <input name="company"></label></p>
-          <input type="hidden" name="kind" id="wlKind">
-          <input type="hidden" name="goal" id="wlGoal">
-          <label class="f">Email<input class="txt" type="email" name="email" id="wlEmail" required placeholder="you@email.com"></label>
-          <label class="f">ZIP code you're searching<input class="txt" name="zip" id="wlZip" inputmode="numeric" maxlength="5" placeholder="45402"></label>
-          <button class="btn big1" type="submit" id="wlBtn">Save my free trial spot</button>
-          <p class="hint" id="wlMsg" role="status">Sign-up isn't open yet. Join the list and we'll email you when free trials open. No card needed today.</p>
-        </form>
       </div>
+      <div class="tier popular" data-tier="pro">
+        <span class="badge">Most popular</span>
+        <h3>Pro</h3>
+        <p class="tier-for">For active flippers and landlords</p>
+        <p class="tier-price"><span class="num" data-m="49" data-y="29">$49</span> a month</p>
+        <p class="tier-bill" data-m="Billed monthly" data-y="$348 billed once a year">Billed monthly</p>
+        <button class="btn big1" type="button" data-pick="pro">Start 7-day free trial</button>
+        <ul>
+          <li>Every house in <b>5 areas</b></li>
+          <li><b>Same-day alerts</b> when a deal is posted</li>
+          <li><b>Price-drop alerts</b></li>
+          <li>Foreclosure and short-sale filters</li>
+          <li>Address auto-fill: size, value and rent</li>
+          <li>Deal reports to share</li>
+          <li>Everything in Starter</li>
+        </ul>
+      </div>
+      <div class="tier" data-tier="investor">
+        <h3>Investor</h3>
+        <p class="tier-for">For teams and full-time investors</p>
+        <p class="tier-price"><span class="num" data-m="99" data-y="59">$99</span> a month</p>
+        <p class="tier-bill" data-m="Billed monthly" data-y="$708 billed once a year">Billed monthly</p>
+        <button class="btn big1" type="button" data-pick="investor">Start 7-day free trial</button>
+        <ul>
+          <li>Every house in <b>15 areas</b></li>
+          <li><b>Fastest alerts</b>, checked through the day</li>
+          <li>Sheriff and tax-sale <b>auctions by county</b></li>
+          <li>Commercial buildings</li>
+          <li>Priority help from a real person</li>
+          <li>Everything in Pro</li>
+        </ul>
+      </div>
+    </div>
+    <p class="fine" style="text-align:center">Every plan starts with 7 days free. Card required. Cancel anytime online, no fees. HouseFlip is opening soon, and some features are still being built.</p>
+
+    <div class="plan pro signup" id="signup">
+      <h3>Save your free trial spot</h3>
+      <p class="terms" id="renewTerms">You picked <b class="pickName">Pro</b>. If you start today, you pay $0 now. When your free trial ends on <b class="renewDate"></b>, your card is charged <b class="pickCharge">$49</b>, and then <b class="pickEvery">$49 every month</b> until you cancel. We email you 3 days before your first charge. Cancel anytime from your account page before then and you pay nothing.</p>
+      <form class="wl" id="wlForm" name="pro-waitlist" method="POST" data-netlify="true" netlify-honeypot="company">
+        <input type="hidden" name="form-name" value="pro-waitlist">
+        <p hidden><label>Leave this empty <input name="company"></label></p>
+        <input type="hidden" name="kind" id="wlKind">
+        <input type="hidden" name="goal" id="wlGoal">
+        <input type="hidden" name="plan" id="wlPlan" value="pro-month">
+        <label class="f">Email<input class="txt" type="email" name="email" id="wlEmail" required placeholder="you@email.com"></label>
+        <label class="f">ZIP code you're searching<input class="txt" name="zip" id="wlZip" inputmode="numeric" maxlength="5" placeholder="45402"></label>
+        <button class="btn big1" type="submit" id="wlBtn">Save my free trial spot</button>
+        <p class="hint" id="wlMsg" role="status">Sign-up isn't open yet. Join the list and we'll email you when free trials open. No card needed today.</p>
+      </form>
     </div>
   </div>
 </section>
@@ -1208,7 +1266,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
       <h3>Unlock ${n} more deal${n === 1 ? "" : "s"} in ${foundZip} <span class="hl1">free for 7 days</span></h3>
       <p>See every house, get alerts the day a deal is posted, and watch several areas.</p>
       <a class="btn big1" href="#pro">Start my free trial</a>
-      <p class="fine" style="margin:0">7 days free, then $19 a month. Cancel anytime.</p>
+      <p class="fine" style="margin:0">7 days free on every plan. Cancel anytime.</p>
     </div>`;
   }
   function renderHouses() {
@@ -1279,6 +1337,24 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     go("calculator");
   });
   $("#sZip").value = store.get("housemath.zip.v1", "");
+
+  /* ---------- Plans ---------- */
+  const TIERS = { starter: { name: "Starter", m: 19, y: 144 }, pro: { name: "Pro", m: 49, y: 348 }, investor: { name: "Investor", m: 99, y: 708 } };
+  let bill = "month", pick = "pro";
+  function renderPlans() {
+    $$("[data-bill]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.bill === bill)));
+    $$(".tier-price .num").forEach((el) => { el.textContent = "$" + (bill === "year" ? el.dataset.y : el.dataset.m); });
+    $$(".tier-bill").forEach((el) => { el.textContent = bill === "year" ? el.dataset.y : el.dataset.m; });
+    $$(".tier").forEach((t) => t.classList.toggle("picked", t.dataset.tier === pick));
+    const t = TIERS[pick], amt = bill === "year" ? t.y : t.m;
+    $$(".pickName").forEach((el) => { el.textContent = t.name + (bill === "year" ? ", paid yearly" : ", paid monthly"); });
+    $$(".pickCharge").forEach((el) => { el.textContent = "$" + amt; });
+    $$(".pickEvery").forEach((el) => { el.textContent = bill === "year" ? `$${amt} every year` : `$${amt} every month`; });
+    $("#wlPlan").value = `${pick}-${bill}`;
+  }
+  $$("[data-bill]").forEach((b) => b.addEventListener("click", () => { bill = b.dataset.bill; renderPlans(); }));
+  $$("[data-pick]").forEach((b) => b.addEventListener("click", () => { pick = b.dataset.pick; renderPlans(); $("#signup").scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => $("#wlEmail").focus({ preventScroll: true }), 400); }));
+  renderPlans();
 
   (function () {
     const d = new Date(); d.setDate(d.getDate() + 7);
