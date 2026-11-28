@@ -1,0 +1,618 @@
+<title>HouseMath</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Free house deal calculator. See your max offer, repair costs and profit for flips, rentals or a home to live in.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a sticky top bar, then the calculator as the hero (inputs left, a running estimate sheet right),
+   then deal sources, saved deals and a plain-language glossary. Dark-first, deep plum with a violet accent. */
+:root {
+  --bg: #0e0b14; --surface: #17121f; --raised: #1f1829; --line: #2c2438;
+  --fg: #efeaf6; --muted: #a99fba; --faint: #776d88;
+  --accent: #a27bff; --accent-ink: #120b20; --accent-soft: rgba(162,123,255,.14);
+  --good: #5fd6a0; --bad: #ff8193; --warn: #f2c56b;
+  --good-soft: rgba(95,214,160,.12); --bad-soft: rgba(255,129,147,.12); --warn-soft: rgba(242,197,107,.12);
+  --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --r: 18px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+  --bg: #f6f3fa; --surface: #ffffff; --raised: #f1ecf8; --line: #e2dbec;
+  --fg: #1b1525; --muted: #625874; --faint: #8b819b;
+  --accent: #6a3fd8; --accent-ink: #ffffff; --accent-soft: rgba(106,63,216,.1);
+  --good: #0f8a5a; --bad: #c8334b; --warn: #9a6a07;
+  --good-soft: rgba(15,138,90,.1); --bad-soft: rgba(200,51,75,.09); --warn-soft: rgba(154,106,7,.1);
+  color-scheme: light;
+} }
+:root[data-theme="light"] {
+  --bg: #f6f3fa; --surface: #ffffff; --raised: #f1ecf8; --line: #e2dbec;
+  --fg: #1b1525; --muted: #625874; --faint: #8b819b;
+  --accent: #6a3fd8; --accent-ink: #ffffff; --accent-soft: rgba(106,63,216,.1);
+  --good: #0f8a5a; --bad: #c8334b; --warn: #9a6a07;
+  --good-soft: rgba(15,138,90,.1); --bad-soft: rgba(200,51,75,.09); --warn-soft: rgba(154,106,7,.1);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1160px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+a { color: inherit; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Top bar */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 58px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 19px; text-decoration: none; }
+.brand svg { width: 28px; height: 28px; }
+.top nav { display: flex; gap: 4px; }
+.top nav a { text-decoration: none; color: var(--muted); font-size: 14px; padding: 6px 10px; border-radius: 999px; }
+.top nav a:hover { color: var(--fg); background: var(--raised); }
+@media (max-width: 560px) { .top nav a.hide-sm { display: none; } }
+
+/* Hero */
+.hero { padding-block: 40px 20px; display: grid; gap: 14px; }
+.hero h1 { font-size: clamp(32px, 5.4vw, 54px); line-height: 1.04; font-weight: 700; max-width: 16ch; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero p { color: var(--muted); max-width: 58ch; margin: 0; font-size: 16px; }
+
+.modes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.mode { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 14px; padding: 10px 14px; text-align: left; cursor: pointer; display: grid; gap: 1px; min-width: 150px; font: inherit; transition: border-color .15s, background .15s; }
+.mode b { font-weight: 600; font-size: 15px; }
+.mode span { font-size: 12.5px; color: var(--muted); }
+.mode[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+
+/* Calculator */
+.calc { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; align-items: start; padding-block: 12px 40px; }
+@media (max-width: 900px) { .calc { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; min-width: 0; }
+.panel + .panel { margin-top: 14px; }
+.panel h2 { font-size: 18px; font-weight: 700; }
+.panel .sub { color: var(--muted); font-size: 13.5px; margin: 2px 0 16px; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); }
+label.f { display: grid; gap: 5px; font-size: 13px; color: var(--muted); min-width: 0; }
+.in { position: relative; }
+.in input, .in select, textarea, input.txt { width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--fg); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 15px; transition: border-color .15s; }
+.in input:focus, .in select:focus, textarea:focus, input.txt:focus { outline: none; border-color: var(--accent); }
+.in .pre, .in .suf { position: absolute; top: 50%; transform: translateY(-50%); color: var(--faint); font-size: 14px; pointer-events: none; }
+.in .pre { left: 12px; } .in .pre + input { padding-left: 26px; }
+.in .suf { right: 12px; } .in input.has-suf { padding-right: 34px; }
+.hint { font-size: 12px; color: var(--faint); }
+
+.chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.chip { appearance: none; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 14px; padding: 10px 12px; cursor: pointer; font: inherit; display: grid; gap: 2px; }
+.chip b { font-size: 14px; font-weight: 600; }
+.chip span { font-size: 12px; color: var(--muted); }
+.chip .num { font-size: 11.5px; color: var(--faint); }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin-bottom: 14px; }
+.seg button { appearance: none; border: 0; background: none; color: var(--muted); padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 13.5px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+
+.comps { display: grid; gap: 8px; }
+.comp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 30px; gap: 8px; align-items: center; }
+.x { appearance: none; border: 0; background: none; color: var(--faint); font-size: 20px; cursor: pointer; line-height: 1; }
+.x:hover { color: var(--bad); }
+.link { appearance: none; border: 0; background: none; color: var(--accent); cursor: pointer; font: inherit; font-size: 14px; padding: 4px 0; }
+.btn { appearance: none; border: 0; border-radius: 999px; padding: 11px 18px; font: inherit; font-weight: 600; cursor: pointer; background: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: none; color: var(--fg); border: 1px solid var(--line); font-weight: 500; }
+.btn:disabled { opacity: .5; cursor: default; }
+details.more { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+details.more summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+details.more[open] summary { margin-bottom: 12px; }
+.example { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); border-radius: 12px; padding: 8px 12px; margin-bottom: 14px; }
+.example b { color: var(--warn); font-weight: 600; }
+
+/* Quick questions */
+.q { display: grid; gap: 4px; }
+.step { display: grid; gap: 8px; padding-block: 14px; border-top: 1px solid var(--line); }
+.step:first-of-type { border-top: 0; }
+.qlabel { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 17px; font-weight: 500; color: var(--fg); }
+.qlabel .n { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-family: var(--mono); font-size: 12px; flex: none; }
+.step .link { justify-self: start; }
+.chips.small { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
+.chips.small .chip { text-align: center; justify-items: center; padding: 9px 8px; }
+.soon { margin: 6px 0 0; font-size: 12.5px; color: var(--faint); border-top: 1px dashed var(--line); padding-top: 12px; }
+.fine-tune { margin-top: 14px; }
+.fine-tune > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fine-tune > summary::-webkit-details-marker { display: none; }
+.fine-tune > summary::after { content: "+"; font-family: var(--mono); color: var(--accent); font-size: 18px; }
+.fine-tune[open] > summary::after { content: "−"; }
+.fine-tune > summary b { font-family: var(--display); font-size: 17px; font-weight: 600; margin-right: 6px; }
+.ft { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+.ft h3 { font-size: 15px; margin-bottom: 6px; }
+
+/* Estimate sheet */
+.sheet { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 74px); }
+@media (max-width: 900px) { .sheet { position: static; } }
+.verdict { border-radius: var(--r); padding: 18px 20px; border: 1px solid var(--line); background: var(--raised); }
+.verdict small { text-transform: uppercase; letter-spacing: .08em; font-size: 11px; color: var(--muted); }
+.verdict h3 { font-size: 26px; margin: 2px 0 6px; }
+.verdict ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; display: grid; gap: 3px; }
+.verdict.strong { background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 35%, transparent); } .verdict.strong h3 { color: var(--good); }
+.verdict.maybe { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 35%, transparent); } .verdict.maybe h3 { color: var(--warn); }
+.verdict.pass { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 35%, transparent); } .verdict.pass h3 { color: var(--bad); }
+.big { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.big div { min-width: 0; }
+.big small { display: block; font-size: 12px; color: var(--muted); }
+.big .num { font-size: clamp(20px, 2.6vw, 26px); display: block; margin-top: 2px; }
+.big .r { font-size: 11.5px; color: var(--faint); font-family: var(--mono); }
+.pos { color: var(--good); } .neg { color: var(--bad); }
+.formula { margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px dashed var(--line); font-family: var(--mono); font-size: 12.5px; color: var(--muted); overflow-x: auto; white-space: nowrap; }
+.formula b { color: var(--fg); font-weight: 500; }
+dl.lines { margin: 0; display: grid; gap: 6px; font-size: 14px; }
+dl.lines div { display: flex; justify-content: space-between; gap: 12px; }
+dl.lines dt { color: var(--muted); } dl.lines dd { margin: 0; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+dl.lines .total { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; font-weight: 600; }
+dl.lines .total dt { color: var(--fg); }
+.warns { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 28%, transparent); }
+.warns h2 { font-size: 15px; color: var(--warn); }
+.warns ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--muted); display: grid; gap: 3px; }
+.fine { font-size: 12px; color: var(--faint); margin: 12px 0 0; }
+.save { display: flex; gap: 8px; margin-top: 12px; }
+.save input { flex: 1; min-width: 0; }
+
+/* Sections */
+section.block { padding-block: 44px; border-top: 1px solid var(--line); }
+section.block > .wrap > h2 { font-size: clamp(24px, 3.4vw, 34px); }
+section.block > .wrap > p.lead { color: var(--muted); max-width: 62ch; margin: 6px 0 22px; }
+.cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.card header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.card h3 { font-size: 17px; }
+.card .who { font-size: 12px; color: var(--faint); }
+.card p { margin: 0; font-size: 14px; color: var(--muted); }
+.card .rule b { color: var(--accent); font-weight: 600; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag { font-size: 11.5px; padding: 3px 8px; border-radius: 999px; background: var(--raised); color: var(--muted); }
+.tag.hl { background: var(--accent-soft); color: var(--accent); }
+.open { white-space: nowrap; text-decoration: none; font-size: 13px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 11px; }
+.open:hover { background: var(--raised); }
+.deal { cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.deal:hover { border-color: var(--accent); }
+.deal .row { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); }
+.deal .row .num { color: var(--fg); }
+.pill { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.strong { background: var(--good-soft); color: var(--good); } .pill.maybe { background: var(--warn-soft); color: var(--warn); }
+.pill.pass { background: var(--bad-soft); color: var(--bad); } .pill.incomplete { background: var(--raised); color: var(--muted); }
+.empty { border: 1px dashed var(--line); border-radius: var(--r); padding: 28px; text-align: center; color: var(--muted); }
+.gloss { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.gloss div { border-left: 2px solid var(--accent); padding: 2px 0 2px 14px; }
+.gloss b { font-family: var(--display); font-size: 16px; }
+.gloss p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+footer { border-top: 1px solid var(--line); padding-block: 28px 40px; color: var(--faint); font-size: 12.5px; }
+footer p { max-width: 80ch; margin: 0 0 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .flash { animation: flash .5s ease; }
+  @keyframes flash { from { background: var(--accent-soft); } to { background: transparent; } }
+}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#calculator" aria-label="HouseMath home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><path d="M8 15.5 16 9l8 6.5V24H8z" fill="none" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linejoin="round"/><path d="M13 19h6M16 16v6" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linecap="round"/></svg>
+      HouseMath
+    </a>
+    <nav aria-label="Sections">
+      <a href="#calculator">Calculator</a>
+      <a href="#find">Find deals</a>
+      <a href="#saved" class="hide-sm">My deals</a>
+      <a href="#learn" class="hide-sm">How it works</a>
+    </nav>
+  </div>
+</header>
+
+<main id="calculator">
+  <div class="wrap hero">
+    <h1>Is this house a <em>good deal?</em></h1>
+    <p>Type in a price and the condition. HouseMath estimates the repair cost, what it's worth after repairs, your profit or monthly payment, and the most you should offer. It's free, and there's no sign-up.</p>
+    <div class="modes" role="group" aria-label="What do you want to do with the house?">
+      <button class="mode" data-mode="flip" aria-pressed="true"><b>Fix and sell it</b><span>Flip for a profit</span></button>
+      <button class="mode" data-mode="rent" aria-pressed="false"><b>Rent it out</b><span>Monthly cash flow</span></button>
+      <button class="mode" data-mode="live" aria-pressed="false"><b>Live in it</b><span>Monthly payment and cash needed</span></button>
+    </div>
+  </div>
+
+  <div class="wrap calc">
+    <div>
+      <div class="example" id="exampleBar"><b>Example numbers</b> Change anything, or <button class="link" id="clearBtn" type="button">start with a blank form</button></div>
+
+      <div class="panel q">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2>Answer 4 quick questions</h2><button class="link" type="button" id="newBtn">Start over</button></div>
+        <p class="sub">Rough answers are fine. You can fine-tune later.</p>
+
+        <div class="step">
+          <label class="qlabel" for="price"><span class="n">1</span>What's the price?</label>
+          <div class="in"><span class="pre">$</span><input id="price" inputmode="decimal" data-k="purchasePrice" placeholder="Asking price or your offer"></div>
+        </div>
+
+        <div class="step">
+          <span class="qlabel"><span class="n">2</span>How big is it?</span>
+          <div class="chips small" id="sizeBox" role="group" aria-label="Size"></div>
+          <button class="link" type="button" id="sqftToggle">I know the square feet</button>
+          <div class="in" id="sqftBox" hidden><input id="sqft" inputmode="decimal" data-k="sqft" placeholder="Square feet" class="has-suf" aria-label="Square feet"><span class="suf">ft²</span></div>
+        </div>
+
+        <div class="step">
+          <span class="qlabel"><span class="n">3</span>How much work does it need?</span>
+          <div class="chips" id="condBox" role="group" aria-label="How much work"></div>
+        </div>
+
+        <div class="step" data-show="flip live">
+          <label class="qlabel" for="arv"><span class="n">4</span>What do fixed-up homes like it sell for nearby?</label>
+          <div class="in"><span class="pre">$</span><input id="arv" inputmode="decimal" data-k="arv" placeholder="Value after repairs"></div>
+          <span class="hint">Not sure? On Zillow or Redfin, filter to <b>Sold</b> homes nearby with the same number of bedrooms and look at the updated ones.</span>
+        </div>
+
+        <div class="step" data-show="rent">
+          <label class="qlabel" for="rent"><span class="n">4</span>What would it rent for each month?</label>
+          <div class="in"><span class="pre">$</span><input id="rent" inputmode="decimal" data-k="monthlyRent" placeholder="Monthly rent"></div>
+          <span class="hint">Look up rentals nearby with the same number of bedrooms.</span>
+        </div>
+
+        <div class="step" data-show="live">
+          <span class="qlabel">How much will you put down?</span>
+          <div class="chips small" id="downBox" role="group" aria-label="Down payment"></div>
+        </div>
+
+        <p class="soon">Coming on the full site: type the address and HouseMath fills in the size, value and rent for you.</p>
+      </div>
+
+      <details class="panel fine-tune" id="fineTune">
+        <summary><span><b>Fine-tune</b> <span class="hint">Optional. Nearby sales, a repair list, loan and cost details.</span></span></summary>
+
+        <div class="ft">
+          <h3>Paste a listing</h3>
+          <textarea id="paste" rows="3" placeholder="e.g. 3 bd, 2 ba ranch, 1,400 sq ft, built in 1962. Listed at $150,000."></textarea>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
+            <button class="btn ghost" type="button" id="pasteBtn">Fill in details</button>
+            <span class="hint" id="pasteMsg" role="status">Only numbers written in the text are copied. Nothing is guessed.</span>
+          </div>
+        </div>
+
+        <div class="ft">
+          <h3>List the repairs instead</h3>
+          <p class="hint" style="margin:0 0 8px">Pick each repair and HouseMath adds up typical costs. This replaces your answer to question 3.</p>
+          <div id="itemsBox" class="chips"></div>
+          <div class="grid" style="margin-top:12px">
+            <label class="f">Local cost level<div class="in"><input id="factor" inputmode="decimal" data-k="regionalFactor" class="has-suf"><span class="suf">×</span></div><span class="hint">1.0 is the US average. Try 1.2 in pricey cities, 0.9 in lower-cost areas.</span></label>
+            <label class="f">Cushion for surprises<div class="in"><input id="cont" inputmode="decimal" data-k="contingencyPct" class="has-suf"><span class="suf">%</span></div></label>
+          </div>
+        </div>
+
+        <div class="ft">
+          <h3>Use nearby sales for the value</h3>
+          <p class="hint" style="margin:0 0 8px">Add 3 or more recent sales of similar, updated homes. This replaces your answer to question 4.</p>
+          <div class="comps" id="comps"></div>
+          <button class="link" type="button" id="addComp">+ Add a sale</button>
+        </div>
+
+        <div class="ft">
+          <h3>Costs and loan</h3>
+          <div class="grid">
+            <label class="f" data-show="rent live">Down payment<div class="in"><input id="down" inputmode="decimal" data-k="downPaymentPct" class="has-suf"><span class="suf">%</span></div></label>
+            <label class="f" data-show="rent live">Interest rate<div class="in"><input id="rate" inputmode="decimal" data-k="mortgageRatePct" class="has-suf"><span class="suf">%</span></div></label>
+            <label class="f" data-show="flip">Months to fix and sell<div class="in"><input id="months" inputmode="decimal" data-k="holdMonths"></div></label>
+            <label class="f" data-show="flip">Selling costs<div class="in"><input id="sell" inputmode="decimal" data-k="sellCostPct" class="has-suf"><span class="suf">%</span></div></label>
+            <label class="f">Property taxes per year<div class="in"><span class="pre">$</span><input id="taxes" inputmode="decimal" data-k="annualTaxes" placeholder="Estimated"></div></label>
+            <label class="f">Insurance per year<div class="in"><span class="pre">$</span><input id="ins" inputmode="decimal" data-k="annualInsurance" placeholder="Estimated"></div></label>
+            <label class="f">HOA per month<div class="in"><span class="pre">$</span><input id="hoa" inputmode="decimal" data-k="monthlyHoa" placeholder="0"></div></label>
+            <label class="f">Buying closing costs<div class="in"><input id="bclose" inputmode="decimal" data-k="buyClosingPct" class="has-suf"><span class="suf">%</span></div></label>
+            <label class="f" data-show="flip">Max offer rule<div class="in"><input id="rule" inputmode="decimal" data-k="maxOfferRulePct" class="has-suf"><span class="suf">%</span></div><span class="hint">70% is the classic flipper rule</span></label>
+          </div>
+          <label class="f" data-show="flip" style="display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--fg)"><input type="checkbox" id="financed"> Using a short-term loan (hard money)</label>
+          <div class="grid" id="hmFields" hidden style="margin-top:10px">
+            <label class="f">Loan covers (of price)<div class="in"><input id="ltc" inputmode="decimal" data-k="loanToCostPct" class="has-suf"><span class="suf">%</span></div></label>
+            <label class="f">Loan interest<div class="in"><input id="hmr" inputmode="decimal" data-k="interestRatePct" class="has-suf"><span class="suf">%</span></div></label>
+            <label class="f">Points<div class="in"><input id="pts" inputmode="decimal" data-k="pointsPct" class="has-suf"><span class="suf">%</span></div></label>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <aside class="sheet" aria-live="polite">
+      <div class="verdict" id="verdict"></div>
+      <div class="panel" style="margin-top:14px">
+        <div class="big" id="big"></div>
+        <div class="formula" id="formula"></div>
+      </div>
+      <div class="panel" id="breakdown"></div>
+      <div class="panel warns" id="warns" hidden><h2>Double-check these</h2><ul></ul></div>
+      <div class="panel">
+        <h2 style="font-size:15px">Save this deal</h2>
+        <div class="save"><input class="txt" id="dealName" placeholder="Address or nickname" aria-label="Deal name"><button class="btn" id="saveBtn" type="button">Save</button></div>
+        <p class="fine" id="saveMsg">Saved deals stay in this browser on this device.</p>
+        <p class="fine">These are estimates for planning, not an appraisal, inspection or contractor bid. Get repair quotes from licensed contractors and check recent sales before you make an offer.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<section class="block" id="find">
+  <div class="wrap">
+    <h2>Where to find discounted houses</h2>
+    <p class="lead">Government-owned and foreclosed homes often sell below market price. Open the official site, find a house, then put its numbers in the calculator above. Some of these sites give people who will live in the home the first chance to buy.</p>
+    <div class="cards" id="sources"></div>
+    <p class="fine">HouseMath links to these sites and doesn't copy their listings. Buying rules change, so check each official site before you make an offer.</p>
+  </div>
+</section>
+
+<section class="block" id="saved">
+  <div class="wrap">
+    <h2>My deals</h2>
+    <p class="lead">Your saved houses, best numbers first. Tap one to open it in the calculator.</p>
+    <div class="cards" id="deals"></div>
+  </div>
+</section>
+
+<section class="block" id="learn">
+  <div class="wrap">
+    <h2>The words, in plain English</h2>
+    <p class="lead">You don't need to know these to use HouseMath, but they help when you talk to sellers, lenders and agents.</p>
+    <div class="gloss">
+      <div><b>After-repair value (ARV)</b><p>What the house should sell for once it's fixed up, based on recent sales of similar updated homes nearby.</p></div>
+      <div><b>The 70% rule</b><p>Flippers often pay no more than 70% of the after-repair value, minus repairs. The other 30% covers selling costs, holding costs and profit.</p></div>
+      <div><b>Holding costs</b><p>Taxes, insurance and utilities you pay every month while you own the house and fix it.</p></div>
+      <div><b>Cash flow</b><p>Rent left over each month after the mortgage and every expense, including vacancy and repairs.</p></div>
+      <div><b>Cash-on-cash return</b><p>A year of cash flow divided by the cash you put in. 8% to 12% is a common target for rentals.</p></div>
+      <div><b>PMI</b><p>Private mortgage insurance. Lenders usually add it when you put less than 20% down.</p></div>
+      <div><b>Cash to close</b><p>Money you bring on closing day (down payment and closing costs), plus what you set aside for repairs.</p></div>
+      <div><b>Comps</b><p>Comparable sales: homes like this one, nearby, that sold recently. They're the best evidence of value.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>HouseMath gives estimates for education and planning. It isn't financial, legal, lending or appraisal advice. Actual repair costs, values, rents, taxes, insurance and loan terms vary. Verify everything with licensed professionals before you buy.</p>
+    <p>HouseMath doesn't collect your data. Everything you type stays in your browser.</p>
+  </div>
+</footer>
+
+<script>/*MATH*/</script>
+<script>
+(function () {
+  const D = window.Deal;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const money = (v) => (v == null || !isFinite(v) ? "—" : (v < 0 ? "−$" : "$") + Math.abs(Math.round(v)).toLocaleString("en-US"));
+  const fmt = (v) => (v == null || v === "" || !isFinite(v) ? "" : Number(v).toLocaleString("en-US", { maximumFractionDigits: 2 }));
+  const parse = (s) => { const t = String(s).replace(/[^0-9.]/g, ""); return t === "" ? null : Number(t); };
+  const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
+
+  const DEFAULTS = { regionalFactor: 1, contingencyPct: 10, buyClosingPct: 2, sellCostPct: 8, holdMonths: 6, monthlyUtilities: 250, loanToCostPct: 90, financeRehab: true, interestRatePct: 12, pointsPct: 2, vacancyPct: 8, managementPct: 10, maintenancePct: 5, capexPct: 5, mortgageRatePct: 7, mortgageYears: 30, maxOfferRulePct: 70 };
+  const DOWN = { flip: 25, rent: 25, live: 10 };
+  const EXAMPLE = { purchasePrice: 150000, sqft: 1400, beds: 3, condition: "moderate", arv: 280000, comps: [], monthlyRent: 1900 };
+
+  let mode = "flip", isExample = true, openId = null, sqftKnown = false;
+  let s = Object.assign({}, DEFAULTS, { downPaymentPct: DOWN.flip, repairItems: [], customRepairs: [] }, JSON.parse(JSON.stringify(EXAMPLE)));
+
+  /* ---------- Build static bits ---------- */
+  const SIZES = [{ beds: 2, sqft: 1000, label: "2 bedrooms" }, { beds: 3, sqft: 1400, label: "3 bedrooms" }, { beds: 4, sqft: 1900, label: "4 bedrooms" }, { beds: 5, sqft: 2500, label: "5 or more" }];
+  $("#sizeBox").innerHTML = SIZES.map((z) => `<button type="button" class="chip" data-size="${z.beds}" aria-pressed="false"><b>${z.label}</b><span class="num">about ${z.sqft.toLocaleString()} ft²</span></button>`).join("");
+  const WORK = { turnkey: ["Almost none", "Ready to move in"], cosmetic: ["A little", "Paint, floors, fixtures"], moderate: ["Some", "Kitchen and bathrooms too"], heavy: ["A lot", "Roof, heating, plumbing or wiring"], gut: ["Everything", "Down to the studs"] };
+  $("#condBox").innerHTML = D.CONDITIONS.map((c) => `<button type="button" class="chip" data-cond="${c.id}" aria-pressed="false"><b>${WORK[c.id][0]}</b><span>${WORK[c.id][1]}</span></button>`).join("");
+  const DOWNS = [[3.5, "3.5%", "FHA loan"], [5, "5%", ""], [10, "10%", ""], [20, "20%", "No PMI"]];
+  $("#downBox").innerHTML = DOWNS.map(([v, l, h]) => `<button type="button" class="chip" data-down="${v}" aria-pressed="false"><b>${l}</b>${h ? `<span>${h}</span>` : ""}</button>`).join("");
+  $("#itemsBox").innerHTML = D.REPAIR_ITEMS.map((r) => `<button type="button" class="chip" data-item="${r.id}" aria-pressed="false"><b>${r.label}</b><span class="num">${r.unit === "sqft" ? `$${r.low}–${r.high} per sq ft` : `${money(r.low)}–${money(r.high)}`}</span></button>`).join("");
+
+  const GOOD_FOR = { hud: ["Homebuyers", "Investors after 30 days"], homepath: ["Homebuyers", "Investors after 30 days"], homesteps: ["Homebuyers", "Investors later"], usda: ["Homebuyers", "Rural"], va: ["Anyone"], gsa: ["Anyone", "Auction"], tax_sale: ["Investors", "Auction"], auction: ["Investors", "Cash buyers"] };
+  $("#sources").innerHTML = D.DEAL_SOURCES.map((x) => `
+    <article class="card">
+      <header><div><h3>${x.name}</h3><div class="who">${x.owner}</div></div><a class="open" href="${x.url}" target="_blank" rel="noopener noreferrer">Open site ↗</a></header>
+      <div class="tags">${(GOOD_FOR[x.id] || []).map((t, i) => `<span class="tag${i === 0 ? " hl" : ""}">${t}</span>`).join("")}</div>
+      <p>${x.what}</p>
+      <p class="rule"><b>Who can buy: </b>${x.investorRule}</p>
+      <p style="font-size:13px;color:var(--faint)">Tip: ${x.tip}</p>
+    </article>`).join("");
+
+  /* ---------- Inputs ---------- */
+  function fillInputs() {
+    $$("input[data-k]").forEach((el) => { el.value = fmt(s[el.dataset.k]); });
+    $("#financed").checked = !!s.financed;
+    renderComps();
+  }
+  $$("input[data-k]").forEach((el) => {
+    el.addEventListener("input", () => { s[el.dataset.k] = parse(el.value); leaveExample(); update(); });
+    el.addEventListener("blur", () => { el.value = fmt(parse(el.value)); });
+  });
+  $("#financed").addEventListener("change", (e) => { s.financed = e.target.checked; update(); });
+
+  function renderComps() {
+    $("#comps").innerHTML = (s.comps || []).map((c, i) => `
+      <div class="comp">
+        <div class="in"><span class="pre">$</span><input inputmode="decimal" aria-label="Sale ${i + 1} price" placeholder="Sold price" data-ci="${i}" data-cf="price" value="${fmt(c.price || null)}"></div>
+        <div class="in"><input inputmode="decimal" aria-label="Sale ${i + 1} square feet" placeholder="Sq ft" data-ci="${i}" data-cf="sqft" value="${fmt(c.sqft)}" class="has-suf"><span class="suf">ft²</span></div>
+        <button class="x" type="button" aria-label="Remove sale ${i + 1}" data-rm="${i}">×</button>
+      </div>`).join("") || `<p class="hint" style="margin:0">Add 3 or more recent sales of similar, updated homes within about a mile.</p>`;
+  }
+  $("#comps").addEventListener("input", (e) => { const t = e.target; if (t.dataset.ci == null) return; s.comps[+t.dataset.ci][t.dataset.cf] = parse(t.value) || (t.dataset.cf === "price" ? 0 : null); leaveExample(); update(); });
+  $("#comps").addEventListener("click", (e) => { const i = e.target.dataset.rm; if (i == null) return; s.comps.splice(+i, 1); renderComps(); update(); });
+  $("#addComp").addEventListener("click", () => { s.comps.push({ address: "", price: 0, sqft: null, status: "sold" }); renderComps(); $$("#comps input")[s.comps.length * 2 - 2]?.focus(); });
+
+  $("#condBox").addEventListener("click", (e) => { const b = e.target.closest("[data-cond]"); if (!b) return; s.condition = b.dataset.cond; leaveExample(); update(); });
+  $("#itemsBox").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-item]"); if (!b) return;
+    const id = b.dataset.item; const has = s.repairItems.some((r) => r.id === id);
+    s.repairItems = has ? s.repairItems.filter((r) => r.id !== id) : s.repairItems.concat({ id, qty: 1 });
+    leaveExample(); update();
+  });
+  $("#sizeBox").addEventListener("click", (e) => { const b = e.target.closest("[data-size]"); if (!b) return; const z = SIZES.find((x) => x.beds === +b.dataset.size); s.beds = z.beds; if (!sqftKnown) s.sqft = z.sqft; leaveExample(); fillInputs(); update(); });
+  $("#sqftToggle").addEventListener("click", () => { sqftKnown = true; $("#sqftBox").hidden = false; $("#sqftToggle").hidden = true; $("#sqft").focus(); });
+  $("#sqft").addEventListener("input", () => { sqftKnown = true; });
+  $("#downBox").addEventListener("click", (e) => { const b = e.target.closest("[data-down]"); if (!b) return; s.downPaymentPct = +b.dataset.down; fillInputs(); update(); });
+  $$(".mode").forEach((b) => b.addEventListener("click", () => {
+    const prev = mode; mode = b.dataset.mode;
+    if (s.downPaymentPct === DOWN[prev]) s.downPaymentPct = DOWN[mode];
+    if (mode === "live" && s.buyClosingPct === 2) s.buyClosingPct = 3; else if (mode !== "live" && s.buyClosingPct === 3) s.buyClosingPct = 2;
+    fillInputs(); update();
+  }));
+
+  $("#pasteBtn").addEventListener("click", () => {
+    const f = D.parseListingText($("#paste").value);
+    const map = { price: "purchasePrice", beds: "beds", baths: "baths", sqft: "sqft", taxes: "annualTaxes", hoa: "monthlyHoa", rent: "monthlyRent" };
+    const keys = Object.keys(f).filter((k) => map[k]);
+    if (!keys.length) { $("#pasteMsg").textContent = "Couldn't find a price, beds, baths or square feet in that text. Type them in above."; return; }
+    if (isExample) clearForm(false);
+    keys.forEach((k) => { s[map[k]] = f[k]; });
+    fillInputs(); update();
+    $("#pasteMsg").textContent = `Filled in ${keys.length} detail${keys.length > 1 ? "s" : ""}. Double-check them above.`;
+  });
+
+  function leaveExample() { if (isExample) { isExample = false; $("#exampleBar").hidden = true; } }
+  function clearForm(focus = true) {
+    s = Object.assign({}, DEFAULTS, { downPaymentPct: DOWN[mode], buyClosingPct: mode === "live" ? 3 : 2, repairItems: [], customRepairs: [], comps: [], condition: null, beds: null, sqft: null, arv: null });
+    sqftKnown = false;
+    openId = null; $("#dealName").value = "";
+    leaveExample(); fillInputs(); update();
+    if (focus) $("#price").focus();
+  }
+  $("#clearBtn").addEventListener("click", () => clearForm());
+  $("#newBtn").addEventListener("click", () => { clearForm(); $("#saveMsg").textContent = "Saved deals stay in this browser on this device."; });
+
+  /* ---------- Compute + render ---------- */
+  function inputs() {
+    const i = Object.assign({}, s);
+    if ((s.repairItems || []).length) i.condition = null;
+    i.comps = (s.comps || []).filter((c) => c.price > 0);
+    if (i.comps.length) i.arv = null;
+    if (mode !== "rent") i.monthlyRent = null;
+    if (mode !== "flip") i.financed = false;
+    return i;
+  }
+
+  function update() {
+    const i = inputs();
+    const a = D.analyzeDeal(i);
+    $$(".mode").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    $$("[data-size]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.size === s.beds)));
+    $$("[data-down]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.down === s.downPaymentPct)));
+    $$("[data-cond]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cond === s.condition)));
+    $$("[data-item]").forEach((b) => b.setAttribute("aria-pressed", String(s.repairItems.some((r) => r.id === b.dataset.item))));
+    $$("[data-show]").forEach((el) => { el.hidden = !el.dataset.show.split(" ").includes(mode); });
+    $("#sqftBox").hidden = !sqftKnown; $("#sqftToggle").hidden = sqftKnown;
+    $("#hmFields").hidden = !(mode === "flip" && s.financed);
+
+    if (mode === "live") renderLive(i, a); else if (mode === "rent") renderRent(i, a); else renderFlip(i, a);
+
+    const w = a.warnings.filter((x) => mode === "flip" || !/after-repair value yet/.test(x) || true);
+    $("#warns").hidden = !w.length;
+    $("#warns ul").innerHTML = w.map((x) => `<li>${x}</li>`).join("");
+  }
+
+  const range = (r) => (r && r.mid ? `${money(r.low)} to ${money(r.high)}` : "");
+  const stat = (label, val, sub, cls = "", id = "") => `<div><small>${label}</small><span class="num ${cls}"${id ? ` data-testid="${id}"` : ""}>${val}</span>${sub ? `<span class="r">${sub}</span>` : ""}</div>`;
+  const line = (k, v, total) => `<div${total ? ' class="total"' : ""}><dt>${k}</dt><dd>${v}</dd></div>`;
+  const verdict = (grade, title, reasons) => { const v = $("#verdict"); v.className = "verdict " + grade; v.innerHTML = `<small>Verdict</small><h3>${title}</h3><ul>${reasons.map((r) => `<li>${r}</li>`).join("")}</ul>`; };
+
+  function renderFlip(i, a) {
+    verdict(a.verdict.grade, a.verdict.label, a.verdict.reasons);
+    $("#big").innerHTML =
+      stat(`Most you should offer`, money(a.maxOffer), `${a.maxOfferRulePct}% rule`, "", "max-offer") +
+      stat("Value after repairs", money(a.arv.value), a.arv.range && a.arv.compsUsed ? range(a.arv.range) : "", "", "arv") +
+      stat("Repair cost", money(a.rehab.total.mid), range(a.rehab.total), "", "rehab") +
+      stat("Your profit", money(a.flip && a.flip.profit), a.flipWorstCase ? `Worst case ${money(a.flipWorstCase.profit)}` : "", a.flip ? (a.flip.profit >= 0 ? "pos" : "neg") : "", "profit");
+    $("#formula").innerHTML = a.arv.value != null
+      ? `Max offer = <b>${money(a.arv.value)}</b> × ${a.maxOfferRulePct}% − <b>${money(a.rehab.total.mid)}</b> repairs = <b>${money(a.maxOffer)}</b>`
+      : "Add nearby sales or a value to see your max offer.";
+    const f = a.flip;
+    $("#breakdown").innerHTML = f ? `<h2 style="font-size:15px;margin-bottom:10px">Where the money goes</h2><dl class="lines">
+      ${line("Sell it for", money(f.arv))}${line("Buy it for", "− " + money(f.purchase))}${line("Repairs and cushion", "− " + money(f.rehab))}
+      ${line("Closing costs to buy", "− " + money(f.buyClosing))}${line(`Holding costs (${i.holdMonths ?? 6} months)`, "− " + money(f.holding))}
+      ${f.financing ? line("Loan interest and points", "− " + money(f.financing)) : ""}${line("Selling costs", "− " + money(f.selling))}
+      ${line("Profit", money(f.profit), true)}${line("Cash you need", money(f.cashNeeded))}${line("Return on your cash", f.roiPct + "%")}</dl>` : `<p class="hint" style="margin:0">Add the value after repairs to see profit.</p>`;
+  }
+
+  function renderRent(i, a) {
+    const r = a.rental;
+    if (!r) verdict("incomplete", "Add the monthly rent", ["Enter what similar homes nearby rent for."]);
+    else {
+      const g = r.cashFlowMonthly >= 200 && r.cashOnCashPct >= 6 ? "strong" : r.cashFlowMonthly >= 0 ? "maybe" : "pass";
+      verdict(g, g === "strong" ? "Worth a closer look" : g === "maybe" ? "Close to break-even" : "Loses money each month",
+        [`About ${money(r.cashFlowMonthly)} a month left after every expense.`, `${r.cashOnCashPct}% yearly return on the cash you put in.`, r.onePercentRule ? "Rent is at least 1% of price plus repairs (a common quick test)." : "Rent is under 1% of price plus repairs (a common quick test)."]);
+    }
+    $("#big").innerHTML =
+      stat("Monthly cash flow", r ? money(r.cashFlowMonthly) : "—", "after all expenses", r ? (r.cashFlowMonthly >= 0 ? "pos" : "neg") : "", "cashflow") +
+      stat("Cash you need", r ? money(r.cashNeeded) : "—", "down, closing, repairs") +
+      stat("Repair cost", money(a.rehab.total.mid), range(a.rehab.total), "", "rehab") +
+      stat("Return on cash", r ? r.cashOnCashPct + "%" : "—", r ? `Cap rate ${r.capRatePct}%` : "");
+    $("#formula").innerHTML = r ? `Cash flow = <b>${money(r.rent)}</b> rent − <b>${money(r.operatingExpenses)}</b> expenses − <b>${money(r.mortgage)}</b> mortgage = <b>${money(r.cashFlowMonthly)}</b>/mo` : "Add the monthly rent to see cash flow.";
+    $("#breakdown").innerHTML = r ? `<h2 style="font-size:15px;margin-bottom:10px">Each month</h2><dl class="lines">
+      ${line("Rent", money(r.rent))}${line("Taxes, insurance, vacancy, upkeep, management", "− " + money(r.operatingExpenses))}${line("Mortgage", "− " + money(r.mortgage))}
+      ${line("Cash flow", money(r.cashFlowMonthly), true)}${a.arv.value != null ? line("Value after repairs", money(a.arv.value)) : ""}</dl>` : "";
+  }
+
+  function renderLive(i, a) {
+    const h = D.homeBuyerMath(i, a.rehab.total.mid, a.arv.value);
+    const eq = h.equityAfterRepairs;
+    const g = eq == null ? "incomplete" : eq >= h.cashToClose * 0.5 ? "strong" : eq >= 0 ? "maybe" : "pass";
+    verdict(g, eq == null ? "Add the value after repairs" : g === "strong" ? "Good value for the money" : g === "maybe" ? "Fair price" : "Paying more than it's worth",
+      eq == null ? ["Add nearby sales to see if the price is fair."] : [eq >= 0 ? `Once fixed, it should be worth about ${money(eq)} more than you paid plus repairs.` : `Price plus repairs is about ${money(-eq)} more than it should be worth.`, `Plan on about ${money(h.monthlyTotal)} a month for the home.`]);
+    $("#big").innerHTML =
+      stat("Monthly payment", money(h.monthlyTotal), "loan, taxes, insurance", "", "monthly") +
+      stat("Cash you need", money(h.cashToClose), "down, closing, repairs", "", "cash") +
+      stat("Repair cost", money(a.rehab.total.mid), range(a.rehab.total), "", "rehab") +
+      stat("Value after repairs", money(a.arv.value), eq != null ? `${eq >= 0 ? "+" : ""}${money(eq)} vs. your cost` : "", eq == null ? "" : eq >= 0 ? "pos" : "neg", "arv");
+    $("#formula").innerHTML = `Monthly = <b>${money(h.principalAndInterest)}</b> loan + <b>${money(h.taxes + h.insurance)}</b> taxes and insurance${h.pmi ? ` + <b>${money(h.pmi)}</b> PMI` : ""}${h.hoa ? ` + <b>${money(h.hoa)}</b> HOA` : ""}`;
+    $("#breakdown").innerHTML = `<h2 style="font-size:15px;margin-bottom:10px">Cash on closing day</h2><dl class="lines">
+      ${line(`Down payment (${i.downPaymentPct ?? 10}%)`, money(h.downPayment))}${line("Closing costs", money(h.closingCosts))}${line("Repairs", money(h.repairs))}
+      ${line("Total cash needed", money(h.cashToClose), true)}${line("Loan amount", money(h.loan))}</dl>
+      <p class="fine">Tip: HUD and HomePath homes give people who will live in the home the first chance to buy. Ask a lender about first-time buyer programs and loans that cover repairs, like the FHA 203(k).</p>`;
+  }
+
+  /* ---------- Saved deals ---------- */
+  const KEY = "housemath.deals.v1";
+  const RANK = { strong: 0, maybe: 1, pass: 2, incomplete: 3 };
+  function summary() {
+    const i = inputs(); const a = D.analyzeDeal(i);
+    if (mode === "live") { const h = D.homeBuyerMath(i, a.rehab.total.mid, a.arv.value); const eq = h.equityAfterRepairs; return { grade: eq == null ? "incomplete" : eq >= h.cashToClose * 0.5 ? "strong" : eq >= 0 ? "maybe" : "pass", stats: [["Monthly", money(h.monthlyTotal)], ["Cash needed", money(h.cashToClose)]] }; }
+    if (mode === "rent") { const r = a.rental; return { grade: !r ? "incomplete" : r.cashFlowMonthly >= 200 && r.cashOnCashPct >= 6 ? "strong" : r.cashFlowMonthly >= 0 ? "maybe" : "pass", stats: [["Cash flow", r ? money(r.cashFlowMonthly) + "/mo" : "—"], ["Return", r ? r.cashOnCashPct + "%" : "—"]] }; }
+    return { grade: a.verdict.grade, stats: [["Max offer", money(a.maxOffer)], ["Profit", money(a.flip && a.flip.profit)]] };
+  }
+  const LABEL = { strong: "Looks good", maybe: "Maybe", pass: "Numbers don't work", incomplete: "Needs info" };
+  const MODE_LABEL = { flip: "Flip", rent: "Rental", live: "Live in" };
+  function renderDeals() {
+    const deals = store.get(KEY, []).sort((x, y) => (RANK[x.grade] - RANK[y.grade]) || (y.at - x.at));
+    $("#deals").innerHTML = deals.length ? deals.map((d) => `
+      <div class="card deal" role="button" tabindex="0" data-open="${d.id}">
+        <header><div><h3>${escapeHtml(d.name)}</h3><div class="who">${MODE_LABEL[d.mode]} · ${money(d.state.purchasePrice)}</div></div><span class="pill ${d.grade}">${LABEL[d.grade]}</span></header>
+        <div class="row">${d.stats.map(([k, v]) => `<span>${k} <span class="num">${v}</span></span>`).join("")}</div>
+        <button class="link" type="button" data-del="${d.id}" style="justify-self:start;color:var(--faint);font-size:13px">Remove</button>
+      </div>`).join("") : `<div class="empty">No saved deals yet. Run the numbers on a house above and tap Save.</div>`;
+  }
+  function escapeHtml(t) { return String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
+  $("#saveBtn").addEventListener("click", () => {
+    const name = $("#dealName").value.trim() || (s.purchasePrice ? `House at ${money(s.purchasePrice)}` : "Untitled house");
+    const deals = store.get(KEY, []);
+    const sm = summary();
+    const rec = { id: openId || String(Date.now()), name: name.slice(0, 120), mode, sqftKnown, state: JSON.parse(JSON.stringify(s)), grade: sm.grade, stats: sm.stats, at: Date.now() };
+    const idx = deals.findIndex((d) => d.id === rec.id);
+    if (idx >= 0) deals[idx] = rec; else deals.push(rec);
+    const ok = store.set(KEY, deals);
+    openId = rec.id; leaveExample();
+    $("#saveMsg").textContent = ok ? `Saved “${rec.name}”. It's in My deals below.` : "Couldn't save in this browser (private mode or storage is blocked).";
+    renderDeals();
+  });
+  $("#deals").addEventListener("click", (e) => {
+    const del = e.target.closest("[data-del]");
+    if (del) { e.stopPropagation(); store.set(KEY, store.get(KEY, []).filter((d) => d.id !== del.dataset.del)); renderDeals(); return; }
+    const card = e.target.closest("[data-open]"); if (card) openDeal(card.dataset.open);
+  });
+  $("#deals").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset.open) openDeal(e.target.dataset.open); });
+  function openDeal(id) {
+    const d = store.get(KEY, []).find((x) => x.id === id); if (!d) return;
+    s = Object.assign({}, DEFAULTS, d.state); mode = d.mode; sqftKnown = !!d.sqftKnown; openId = d.id;
+    $("#dealName").value = d.name; $("#saveMsg").textContent = "Editing a saved deal. Tap Save to update it.";
+    leaveExample(); fillInputs(); update();
+    document.getElementById("calculator").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+
+  fillInputs(); update(); renderDeals();
+})();
+</script>
