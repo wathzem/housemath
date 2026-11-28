@@ -2,17 +2,17 @@ import { describe, expect, it } from "vitest";
 import { analyzeDeal, commercialMath, estimateArv, homeBuyerMath, estimateRehab, monthlyPayment, parseListingText } from "../src/lib/analyze";
 
 describe("estimateRehab", () => {
-  it("uses condition × sqft × regional factor with a 10% contingency", () => {
+  it("uses condition × sqft × regional factor with a 15% contingency", () => {
     const r = estimateRehab({ purchasePrice: 100000, sqft: 1000, condition: "moderate", regionalFactor: 1.2 });
     expect(r.subtotal).toEqual({ low: 36000, mid: 54000, high: 72000 });
-    expect(r.contingency).toBe(5400);
-    expect(r.total.mid).toBe(59400);
+    expect(r.contingency).toBe(8100);
+    expect(r.total.mid).toBe(62100);
   });
   it("prefers itemized repairs and multiplies per-sqft items by size", () => {
     const r = estimateRehab({ purchasePrice: 1, sqft: 1000, condition: "gut", repairItems: [{ id: "flooring" }, { id: "bathroom", qty: 2 }], contingencyPct: 0 });
     expect(r.method).toBe("Itemized repairs");
-    expect(r.subtotal.low).toBe(4000 + 12000);
-    expect(r.subtotal.high).toBe(9000 + 36000);
+    expect(r.subtotal.low).toBe(4000 + 16000);
+    expect(r.subtotal.high).toBe(9000 + 50000);
   });
   it("returns zero when nothing is entered", () => {
     expect(estimateRehab({ purchasePrice: 1 }).total.mid).toBe(0);
@@ -47,9 +47,9 @@ describe("analyzeDeal", () => {
 
   it("computes the 70% rule max offer", () => {
     const a = analyzeDeal(base);
-    // rehab mid = 45 * 1400 = 63000, +10% = 69300
-    expect(a.rehab.total.mid).toBe(69300);
-    expect(a.maxOffer).toBe(300000 * 0.7 - 69300);
+    // rehab mid = 45 * 1400 = 63000, +15% = 72450
+    expect(a.rehab.total.mid).toBe(72450);
+    expect(a.maxOffer).toBe(300000 * 0.7 - 72450);
   });
 
   it("computes cash flip profit from every cost line", () => {
@@ -58,8 +58,8 @@ describe("analyzeDeal", () => {
     expect(f.holding).toBe((200 + 100 + 250) * 6);
     expect(f.selling).toBe(24000);
     expect(f.financing).toBe(0);
-    expect(f.profit).toBe(300000 - (150000 + 69300 + 3000 + 3300 + 24000));
-    expect(f.cashNeeded).toBe(150000 + 69300 + 3000 + 3300);
+    expect(f.profit).toBe(300000 - (150000 + 72450 + 3000 + 3300 + 24000));
+    expect(f.cashNeeded).toBe(150000 + 72450 + 3000 + 3300);
   });
 
   it("adds hard money interest and points and lowers cash needed", () => {
@@ -71,10 +71,28 @@ describe("analyzeDeal", () => {
   });
 
   it("computes rental cash flow with a standard mortgage", () => {
-    const r = analyzeDeal({ ...base, monthlyRent: 2200 }).rental!;
-    expect(r.mortgage).toBe(Math.round(monthlyPayment(112500, 7, 30)));
+    const r = analyzeDeal({ ...base, monthlyRent: 2300 }).rental!;
+    expect(r.mortgage).toBe(Math.round(monthlyPayment(112500, 8, 30)));
     expect(r.cashFlowMonthly).toBe(r.noiMonthly - r.mortgage);
     expect(r.onePercentRule).toBe(true);
+  });
+
+  it("uses US-average taxes (0.9%) and insurance (0.8%) when they're blank", () => {
+    const f = analyzeDeal({ purchasePrice: 200000, sqft: 1000, condition: "cosmetic", arv: 300000, holdMonths: 12, monthlyUtilities: 0 }).flip!;
+    expect(f.holding).toBe(1800 + 1600);
+  });
+
+  it("matches the 2025 national flip numbers: about $66k gross is thin once repairs and costs come out", () => {
+    // ATTOM 2025 year-end report: median buy $259,019, resale $325,000, gross profit $65,981.
+    const a = analyzeDeal({ purchasePrice: 259019, arv: 325000, sqft: 1600, condition: "moderate", holdMonths: 6 });
+    expect(a.arv.value! - 259019).toBe(65981);
+    // 45 × 1,600 × 1.15 = $82,800 of repairs, 2% to buy, 8% to sell, six months of holding.
+    expect(a.rehab.total.mid).toBe(82800);
+    expect(a.flip!.profit).toBeLessThan(0);
+    expect(a.verdict.grade).toBe("pass");
+    // Buying at the 70% rule max offer leaves a real profit on the same house.
+    const atMax = analyzeDeal({ purchasePrice: a.maxOffer!, arv: 325000, sqft: 1600, condition: "moderate", holdMonths: 6 }).flip!;
+    expect(atMax.profit).toBeGreaterThan(25000);
   });
 
   it("grades a deal under the max offer as strong and an overpriced one as pass", () => {

@@ -12,22 +12,23 @@ export const CONDITIONS: { id: Condition; label: string; hint: string; perSqft: 
   { id: "cosmetic", label: "Cosmetic", hint: "Paint, flooring, fixtures, landscaping", perSqft: [15, 30] },
   { id: "moderate", label: "Moderate", hint: "Kitchen and baths refresh plus cosmetic work", perSqft: [30, 60] },
   { id: "heavy", label: "Heavy", hint: "Roof, HVAC or systems plus full interior", perSqft: [60, 100] },
-  { id: "gut", label: "Full gut", hint: "Down to the studs, structural or major systems", perSqft: [100, 150] },
+  { id: "gut", label: "Full gut", hint: "Down to the studs, structural or major systems", perSqft: [100, 175] },
 ];
 
-/** Typical US cost ranges for common repair items, before the regional factor. */
+/** Typical US cost ranges for common repair items, before the regional factor.
+ *  Checked Nov 2026 against Angi cost guides and Remodeling magazine Cost vs Value 2025. */
 export const REPAIR_ITEMS: { id: string; label: string; low: number; high: number; unit?: "sqft" }[] = [
   { id: "paint_interior", label: "Interior paint", low: 2, high: 4, unit: "sqft" },
   { id: "flooring", label: "Flooring", low: 4, high: 9, unit: "sqft" },
   { id: "kitchen", label: "Kitchen remodel", low: 15000, high: 40000 },
-  { id: "bathroom", label: "Bathroom remodel (each)", low: 6000, high: 18000 },
-  { id: "roof", label: "Roof replacement", low: 9000, high: 20000 },
-  { id: "hvac", label: "HVAC replacement", low: 6000, high: 14000 },
+  { id: "bathroom", label: "Bathroom remodel (each)", low: 8000, high: 25000 },
+  { id: "roof", label: "Roof replacement", low: 7000, high: 20000 },
+  { id: "hvac", label: "HVAC replacement", low: 6000, high: 15000 },
   { id: "water_heater", label: "Water heater", low: 1200, high: 3000 },
   { id: "electrical", label: "Electrical update", low: 3000, high: 12000 },
   { id: "plumbing", label: "Plumbing repairs", low: 2000, high: 10000 },
-  { id: "windows", label: "Windows", low: 6000, high: 18000 },
-  { id: "foundation", label: "Foundation repair", low: 5000, high: 25000 },
+  { id: "windows", label: "Windows", low: 6000, high: 22000 },
+  { id: "foundation", label: "Foundation repair", low: 3000, high: 25000 },
   { id: "exterior_paint", label: "Exterior paint or siding repair", low: 3500, high: 10000 },
   { id: "landscaping", label: "Landscaping and curb appeal", low: 1500, high: 6000 },
   { id: "appliances", label: "Appliances", low: 3000, high: 7000 },
@@ -137,7 +138,7 @@ export function estimateRehab(i: DealInputs): { lines: RepairLine[]; subtotal: R
   const low = lines.reduce((s, l) => s + l.low, 0);
   const high = lines.reduce((s, l) => s + l.high, 0);
   const subtotal = { low: round(low), mid: round((low + high) / 2), high: round(high) };
-  const pct = n(i.contingencyPct, 10) / 100;
+  const pct = n(i.contingencyPct, 15) / 100;
   const contingency = round(subtotal.mid * pct);
   return {
     lines: lines.map((l) => ({ ...l, low: round(l.low), high: round(l.high) })),
@@ -239,8 +240,8 @@ function flipMath(i: DealInputs, arv: number, rehab: number): FlipResult {
   const purchase = i.purchasePrice;
   const months = Math.max(0, n(i.holdMonths, 6));
   const buyClosing = purchase * (n(i.buyClosingPct, 2) / 100);
-  const taxes = n(i.annualTaxes, purchase * 0.012);
-  const insurance = n(i.annualInsurance, purchase * 0.006);
+  const taxes = n(i.annualTaxes, purchase * 0.009);
+  const insurance = n(i.annualInsurance, purchase * 0.008);
   const holding = (taxes / 12 + insurance / 12 + n(i.monthlyUtilities, 250)) * months;
 
   let financing = 0;
@@ -251,7 +252,7 @@ function flipMath(i: DealInputs, arv: number, rehab: number): FlipResult {
     // and on rehab for roughly half of it.
     const purchaseLoan = purchase * (n(i.loanToCostPct, 90) / 100);
     const rehabLoan = i.financeRehab === false ? 0 : rehab;
-    const rate = n(i.interestRatePct, 12) / 100 / 12;
+    const rate = n(i.interestRatePct, 11) / 100 / 12;
     financing = purchaseLoan * rate * months + rehabLoan * rate * months * 0.5 + loan * (n(i.pointsPct, 2) / 100);
   }
   const selling = arv * (n(i.sellCostPct, 8) / 100);
@@ -282,14 +283,14 @@ function rentalMath(i: DealInputs, rehab: number): RentalResult | null {
   const rent = n(i.monthlyRent, 0);
   if (rent <= 0) return null;
   const purchase = i.purchasePrice;
-  const taxes = n(i.annualTaxes, purchase * 0.012) / 12;
-  const insurance = n(i.annualInsurance, purchase * 0.006) / 12;
+  const taxes = n(i.annualTaxes, purchase * 0.009) / 12;
+  const insurance = n(i.annualInsurance, purchase * 0.008) / 12;
   const variable = rent * ((n(i.vacancyPct, 8) + n(i.managementPct, 10) + n(i.maintenancePct, 5) + n(i.capexPct, 5)) / 100);
   const opex = taxes + insurance + variable + n(i.monthlyHoa, 0);
   const noi = rent - opex;
   const down = purchase * (n(i.downPaymentPct, 25) / 100);
   const loan = purchase - down;
-  const mortgage = monthlyPayment(loan, n(i.mortgageRatePct, 7), n(i.mortgageYears, 30));
+  const mortgage = monthlyPayment(loan, n(i.mortgageRatePct, 8), n(i.mortgageYears, 30));
   const cashFlow = noi - mortgage;
   const cashNeeded = down + rehab + purchase * (n(i.buyClosingPct, 2) / 100);
   const allIn = purchase + rehab;
@@ -318,8 +319,8 @@ export function analyzeDeal(i: DealInputs): Analysis {
   if (arv.value == null) warnings.push("No after-repair value yet. Add comparable sales or your own estimate.");
   if (arv.compsUsed > 0 && arv.compsUsed < 3) warnings.push("Fewer than 3 comps. Lenders and appraisers usually want at least 3 recent sales.");
   if ((i.comps ?? []).some((c) => c.status === "listed")) warnings.push("Some comps are asking prices, not closed sales. Closed sales are more reliable.");
-  if (i.annualTaxes == null) warnings.push("Property taxes are estimated at 1.2% of price. Check the county tax record.");
-  if (i.annualInsurance == null) warnings.push("Insurance is estimated at 0.6% of price. Get a quote.");
+  if (i.annualTaxes == null) warnings.push("Property taxes are estimated at 0.9% of price a year (the US average). Many states are higher. Check the county tax record.");
+  if (i.annualInsurance == null) warnings.push("Insurance is estimated at 0.8% of price a year. Vacant homes under repair often cost more. Get a quote.");
 
   const maxOffer = arv.value != null ? round(arv.value * (rulePct / 100) - rehab.total.mid) : null;
   const flip = arv.value != null ? flipMath(i, arv.value, rehab.total.mid) : null;
@@ -432,9 +433,9 @@ export function homeBuyerMath(i: DealInputs & { downPaymentPct?: number }, rehab
   const downPct = n(i.downPaymentPct, 10);
   const down = price * (downPct / 100);
   const loan = price - down;
-  const pi = monthlyPayment(loan, n(i.mortgageRatePct, 7), n(i.mortgageYears, 30));
-  const taxes = n(i.annualTaxes, price * 0.012) / 12;
-  const insurance = n(i.annualInsurance, price * 0.006) / 12;
+  const pi = monthlyPayment(loan, n(i.mortgageRatePct, 7.3), n(i.mortgageYears, 30));
+  const taxes = n(i.annualTaxes, price * 0.009) / 12;
+  const insurance = n(i.annualInsurance, price * 0.008) / 12;
   const hoa = n(i.monthlyHoa, 0);
   // Private mortgage insurance usually applies under 20% down; ~0.5%/yr of the loan is a common middle estimate.
   const pmi = downPct < 20 ? (loan * 0.005) / 12 : 0;

@@ -831,8 +831,9 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   const parse = (s) => { const t = String(s).replace(/[^0-9.]/g, ""); return t === "" ? null : Number(t); };
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
 
-  const DEFAULTS = { regionalFactor: 1, contingencyPct: 10, buyClosingPct: 2, sellCostPct: 8, holdMonths: 6, monthlyUtilities: 250, loanToCostPct: 90, financeRehab: true, interestRatePct: 12, pointsPct: 2, vacancyPct: 8, managementPct: 10, maintenancePct: 5, capexPct: 5, mortgageRatePct: 7, mortgageYears: 30, maxOfferRulePct: 70 };
+  const DEFAULTS = { regionalFactor: 1, contingencyPct: 15, buyClosingPct: 2, sellCostPct: 8, holdMonths: 6, monthlyUtilities: 250, loanToCostPct: 90, financeRehab: true, interestRatePct: 11, pointsPct: 2, vacancyPct: 8, managementPct: 10, maintenancePct: 5, capexPct: 5, mortgageRatePct: 8, mortgageYears: 30, maxOfferRulePct: 70 };
   const DOWN = { flip: 25, rent: 25, live: 10 };
+  const RATE = { flip: 8, rent: 8, live: 7.3 }; // investor loans run about 0.5 to 1 point above a home you live in
   const EXAMPLE = { purchasePrice: 150000, sqft: 1400, beds: 3, condition: "moderate", arv: 280000, comps: [], monthlyRent: 1900 };
 
   let mode = "flip", kind = "home", isExample = true, openId = null, sqftKnown = false;
@@ -894,6 +895,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   function switchMode(m) {
     const prev = mode; mode = m;
     if (s.downPaymentPct === DOWN[prev]) s.downPaymentPct = DOWN[mode];
+    if (s.mortgageRatePct === RATE[prev]) s.mortgageRatePct = RATE[mode];
     if (mode === "live" && s.buyClosingPct === 2) s.buyClosingPct = 3; else if (mode !== "live" && s.buyClosingPct === 3) s.buyClosingPct = 2;
     fillInputs();
   }
@@ -912,7 +914,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
 
   function leaveExample() { if (isExample) { isExample = false; $("#exampleBar").hidden = true; } }
   function clearForm(focus = true) {
-    s = Object.assign({}, DEFAULTS, { downPaymentPct: DOWN[mode], buyClosingPct: mode === "live" ? 3 : 2, repairItems: [], customRepairs: [], comps: [], condition: null, beds: null, sqft: null, arv: null });
+    s = Object.assign({}, DEFAULTS, { downPaymentPct: DOWN[mode], mortgageRatePct: RATE[mode], buyClosingPct: mode === "live" ? 3 : 2, repairItems: [], customRepairs: [], comps: [], condition: null, beds: null, sqft: null, arv: null });
     sqftKnown = false;
     cs = Object.assign({}, C_DEFAULTS); fillCommercial();
     openId = null; $("#dealName").value = ""; $("#linkMsg").hidden = true;
@@ -1010,6 +1012,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     const i = inputs(g);
     if (g !== mode) {
       if (s.downPaymentPct === DOWN[mode]) i.downPaymentPct = DOWN[g];
+      if (s.mortgageRatePct === RATE[mode]) i.mortgageRatePct = RATE[g];
       if (g === "live" && s.buyClosingPct === 2) i.buyClosingPct = 3; else if (g !== "live" && s.buyClosingPct === 3) i.buyClosingPct = 2;
     }
     return i;
@@ -1100,7 +1103,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   function renderFlip(i, a) {
     verdict(a.verdict.grade, a.verdict.label, a.verdict.reasons);
     $("#big").innerHTML =
-      stat(`Most you should offer`, money(a.maxOffer), `${a.maxOfferRulePct}% rule`, "", "max-offer") +
+      stat(`Most you should offer`, money(a.maxOffer), a.arv.value != null && a.maxOfferRulePct === 70 ? `70% rule · up to ${money(a.arv.value * 0.8 - a.rehab.total.mid)} in a hot market` : `${a.maxOfferRulePct}% rule`, "", "max-offer") +
       stat("Value after repairs", money(a.arv.value), a.arv.range && a.arv.compsUsed ? range(a.arv.range) : "", "", "arv") +
       stat("Repair cost", money(a.rehab.total.mid), range(a.rehab.total), "", "rehab") +
       stat("Your profit", money(a.flip && a.flip.profit), a.flipWorstCase ? `Worst case ${money(a.flipWorstCase.profit)}` : "", a.flip ? (a.flip.profit >= 0 ? "pos" : "neg") : "", "profit");
@@ -1372,7 +1375,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   $("#results").addEventListener("click", (e) => {
     const b = e.target.closest("[data-house]"); if (!b) return;
     const l = found[+b.dataset.house], ppsf = D.medianPricePerSqft(found.filter((x) => x.type !== "Land"));
-    s = Object.assign({}, DEFAULTS, { downPaymentPct: DOWN[mode], buyClosingPct: mode === "live" ? 3 : 2, repairItems: [], customRepairs: [], comps: [],
+    s = Object.assign({}, DEFAULTS, { downPaymentPct: DOWN[mode], mortgageRatePct: RATE[mode], buyClosingPct: mode === "live" ? 3 : 2, repairItems: [], customRepairs: [], comps: [],
       purchasePrice: l.price, beds: l.beds ? Math.min(5, Math.round(l.beds)) : null, sqft: l.sqft, condition: $("#sWork").value, arv: ppsf && l.sqft ? Math.round(ppsf * l.sqft / 1000) * 1000 : null });
     sqftKnown = !!l.sqft; kind = "home"; openId = null; leaveExample();
     $("#dealName").value = l.address; fillInputs(); update();
