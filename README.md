@@ -31,6 +31,15 @@ Netlify (free): connect this repository. `netlify.toml` already sets the build c
 
 ## Roadmap
 
-1. Address lookup that fills in size, value and rent automatically (RentCast API).
+1. ~~Address lookup~~ (done, needs a RentCast key).
 2. Accounts and a Pro plan (Stripe): unlimited saved deals, house and price-drop alerts by email.
 3. County sheriff and tax sale lists, added county by county from public sources.
+
+## Address lookup (optional)
+
+Set these in Netlify → Site configuration → Environment variables:
+
+- `RENTCAST_API_KEY`: from https://app.rentcast.io (free Developer plan: 50 requests a month)
+- `RENTCAST_MONTHLY_LIMIT` (optional, default 48): each lookup uses 2 requests. The cap keeps you inside the free plan.
+
+Without a key the address box stays hidden and everything else works.
