@@ -1,3 +1,3 @@
 // Browser bundle of the tested deal math.
 export { analyzeDeal, commercialMath, homeBuyerMath, parseListingText, CONDITIONS, REPAIR_ITEMS } from "./analyze";
-export { DEAL_SOURCES } from "./sources";
+export { medianPricePerSqft } from "./listings";
