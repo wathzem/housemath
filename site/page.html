@@ -1,6 +1,6 @@
 <title>HouseMath</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Free house deal calculator. See your max offer, repair costs and profit for flips, rentals or a home to live in.">
+<meta name="description" content="Find houses priced below what they are worth. See the max offer, repair costs and profit on every home for sale in your area.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
@@ -111,7 +111,7 @@ label.f { display: grid; gap: 5px; font-size: 13px; color: var(--muted); min-wid
 .x { appearance: none; border: 0; background: none; color: var(--faint); font-size: 20px; cursor: pointer; line-height: 1; }
 .x:hover { color: var(--bad); }
 .link { appearance: none; border: 0; background: none; color: var(--accent); cursor: pointer; font: inherit; font-size: 14px; padding: 4px 0; }
-.btn { appearance: none; border: 0; border-radius: 999px; padding: 11px 18px; font: inherit; font-weight: 600; cursor: pointer; background: var(--accent); color: var(--accent-ink); }
+.btn { text-decoration: none; appearance: none; border: 0; border-radius: 999px; padding: 11px 18px; font: inherit; font-weight: 600; cursor: pointer; background: var(--accent); color: var(--accent-ink); }
 .btn.ghost { background: none; color: var(--fg); border: 1px solid var(--line); font-weight: 500; }
 .btn:disabled { opacity: .5; cursor: default; }
 details.more { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
@@ -163,6 +163,15 @@ details.more[open] summary { margin-bottom: 12px; }
 .plan .price .num { font-size: 34px; color: var(--fg); }
 .plan ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; color: var(--muted); font-size: 14px; }
 .plan ul b { color: var(--fg); font-weight: 600; }
+.plans.one { grid-template-columns: minmax(0, 620px); }
+.plan .renew { margin: 0; color: var(--fg); }
+.plan .terms { margin: 0; font-size: 13px; color: var(--muted); padding: 10px 12px; border-radius: 12px; background: var(--raised); }
+.locked { position: relative; overflow: hidden; }
+.locked .ghostcard { filter: blur(6px); opacity: .55; pointer-events: none; user-select: none; }
+.locked .bar { height: 12px; border-radius: 6px; background: var(--line); }
+.lockbox { grid-column: 1 / -1; display: grid; gap: 10px; justify-items: center; text-align: center; padding: 26px 18px; border: 1px solid var(--accent); border-radius: var(--r); background: var(--accent-soft); }
+.lockbox h3 { font-size: 20px; }
+.lockbox p { margin: 0; color: var(--muted); max-width: 46ch; }
 .wl { display: grid; gap: 10px; margin-top: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
 
 .hero .h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.08; font-weight: 700; max-width: 22ch; }
@@ -487,30 +496,23 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
 
 <section class="block" id="pro">
   <div class="wrap">
-    <h2>Stop searching. Let the deals come to you.</h2>
-    <p class="lead">Anyone can scroll listing sites for hours. HouseMath Pro checks your area for you, runs the numbers on every new house, and only bothers you when one is worth a look.</p>
-    <div class="plans">
-      <div class="plan">
-        <h3>Free</h3>
-        <p class="price"><span class="num">$0</span></p>
-        <ul>
-          <li>The calculator for homes and commercial buildings</li>
-          <li>Max offer, repairs, profit, cash flow and monthly cost</li>
-          <li>Search homes for sale by ZIP, cheapest deals first</li>
-          <li>Deals saved on this device</li>
-        </ul>
-      </div>
+    <h2>Every deal, for $1 your first month.</h2>
+    <p class="lead">Anyone can scroll listing sites for hours. HouseMath checks your area for you, runs the numbers on every new house, and only bothers you when one is worth a look.</p>
+    <div class="plans one">
       <div class="plan pro">
-        <div class="plan-top"><h3>Pro</h3><span class="tag hl">Coming soon</span></div>
-        <p class="price"><span class="num">$19</span> a month</p>
+        <div class="plan-top"><h3>HouseMath membership</h3><span class="tag hl">Opening soon</span></div>
+        <p class="price"><span class="num">$1</span> for your first month</p>
+        <p class="renew">Then <b>$19 a month</b>. Cancel anytime online in two clicks.</p>
         <ul>
+          <li><b>Every deal in your area.</b> Search any ZIP code and see every home for sale, cheapest deals first, with max offer, repairs and profit.</li>
           <li><b>Watch your areas for you.</b> Save several ZIP codes and HouseMath checks them every day, so you see new deals first.</li>
           <li><b>Alerts the same day.</b> An email when a new house matches what you want or a price drops into your range.</li>
-          <li><b>Auctions in one list.</b> HUD homes, bank-owned homes, and sheriff and tax sales gathered by county, with sale dates.</li>
+          <li><b>Auctions in one list.</b> Sheriff and tax sales gathered by county, with sale dates.</li>
           <li><b>Values filled in for you.</b> Type an address and get the size, nearby sales and rent automatically.</li>
           <li><b>Deal reports to share.</b> A clean one-page summary for a lender, partner or spouse.</li>
           <li><b>Your deals everywhere.</b> Unlimited saved deals on your phone and computer.</li>
         </ul>
+        <p class="terms" id="renewTerms">If you join today, you pay $1 now. Your membership then renews automatically at $19 a month starting <b class="renewDate"></b>, and every month after, until you cancel. We email you 3 days before your first $19 charge. Cancel anytime from your account page, and you won't be charged again.</p>
         <form class="wl" id="wlForm" name="pro-waitlist" method="POST" data-netlify="true" netlify-honeypot="company">
           <input type="hidden" name="form-name" value="pro-waitlist">
           <p hidden><label>Leave this empty <input name="company"></label></p>
@@ -518,8 +520,8 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
           <input type="hidden" name="goal" id="wlGoal">
           <label class="f">Email<input class="txt" type="email" name="email" id="wlEmail" required placeholder="you@email.com"></label>
           <label class="f">ZIP code you're searching<input class="txt" name="zip" id="wlZip" inputmode="numeric" maxlength="5" placeholder="45402"></label>
-          <button class="btn" type="submit" id="wlBtn">Get early access</button>
-          <p class="hint" id="wlMsg" role="status">First month free for early members. No card needed to join the list.</p>
+          <button class="btn" type="submit" id="wlBtn">Tell me when it opens</button>
+          <p class="hint" id="wlMsg" role="status">Sign-up isn't open yet. Join the list and we'll email you when the $1 first month starts. No card needed.</p>
         </form>
       </div>
     </div>
@@ -962,7 +964,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
       if (!st || !st.enabled) { $("#searchMsg").textContent = "Preview: live house search turns on once HouseMath is online."; return; }
       searchOn = true;
       $("#addrForm").hidden = false; $("#soonNote").hidden = true;
-      if (!st.remaining) { $("#lookupBtn").disabled = true; $("#lookupMsg").textContent = "This month's free lookups are used up. Type the numbers in below."; }
+      if (!st.remaining) { $("#lookupBtn").disabled = true; $("#lookupMsg").textContent = "This month's lookups are used up. Type the numbers in below."; }
     })
     .catch(() => { $("#searchMsg").textContent = "Preview: live house search turns on once HouseMath is online."; });
   $("#addrForm").addEventListener("submit", async (e) => {
@@ -993,6 +995,9 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
 
   /* ---------- House search ---------- */
   let found = [], foundZip = "", shown = 24, searchOn = false;
+  // Visitors see the first few houses. Members see everything. Until accounts exist nobody is a member;
+  // once they do, the server also has to hold the locked houses back, not just this page.
+  const FREE_HOUSES = 3, isMember = false;
   const HOUSE_LABEL = { strong: "Great deal", maybe: "Could work", pass: "Too pricey", incomplete: "Needs info" };
   $("#sWork").innerHTML = D.CONDITIONS.map((c) => `<option value="${c.id}"${c.id === "moderate" ? " selected" : ""}>${WORK[c.id][0]}</option>`).join("");
   function scoreHouse(l, ppsf, cond) {
@@ -1002,6 +1007,14 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     const profit = a.flip ? a.flip.profit : null;
     const grade = profit == null ? "incomplete" : a.maxOffer != null && l.price <= a.maxOffer ? "strong" : profit > 0 ? "maybe" : "pass";
     return { l, value, below, maxOffer: a.maxOffer, profit, rehab: a.rehab.total.mid, grade };
+  }
+  function lockedCards(n) {
+    const ghost = `<div class="card locked" aria-hidden="true"><div class="ghostcard" style="display:grid;gap:10px"><div class="bar" style="width:45%;height:20px"></div><div class="bar" style="width:70%"></div><div class="bar" style="width:85%"></div><div class="bar" style="width:60%"></div></div></div>`;
+    return ghost.repeat(Math.min(3, n)) + `<div class="lockbox">
+      <h3>${n} more deal${n === 1 ? "" : "s"} in ${foundZip}</h3>
+      <p>Members see every house, get alerts the day a deal is posted, and can watch several areas. $1 for your first month, then $19 a month. Cancel anytime.</p>
+      <a class="btn" href="#pro">Start for $1</a>
+    </div>`;
   }
   function renderHouses() {
     const max = parse($("#sMax").value), beds = +$("#sBeds").value, cond = $("#sWork").value;
@@ -1017,6 +1030,8 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     list.sort((x, y) => key(y) - key(x));
     $("#resultsHead").hidden = !found.length; $("#resultsNote").hidden = !found.length;
     $("#resultsCount").textContent = `${list.length} home${list.length === 1 ? "" : "s"} for sale in ${foundZip}` + (ppsf ? ` · area price about $${ppsf}/ft²` : "");
+    const locked = isMember ? 0 : Math.max(0, list.length - FREE_HOUSES);
+    if (!isMember) list = list.slice(0, FREE_HOUSES);
     $("#results").innerHTML = list.slice(0, shown).map((x, k) => {
       const l = x.l, tags = [];
       if (x.below != null && x.below >= 0.15) tags.push(`<span class="tag good">${Math.round(x.below * 100)}% below area price</span>`);
@@ -1036,7 +1051,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
           <div><small>Flip profit</small><span class="num ${x.profit == null ? "" : x.profit >= 0 ? "pos" : "neg"}">${money(x.profit)}</span></div>
         </div>
       </button>`;
-    }).join("") || (found.length ? `<div class="empty">No homes match those filters. Try a higher price or fewer filters.</div>` : "");
+    }).join("") + (locked ? lockedCards(locked) : "") || (found.length ? `<div class="empty">No homes match those filters. Try a higher price or fewer filters.</div>` : "");
     $("#moreBtn").hidden = list.length <= shown;
   }
   ["#sMax", "#sBeds", "#sWork", "#sDistress", "#sCut", "#sSort"].forEach((id) => $(id).addEventListener(id === "#sMax" ? "input" : "change", () => { shown = 24; renderHouses(); }));
@@ -1069,6 +1084,11 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     $("#calculator").scrollIntoView({ behavior: "smooth" });
   });
   $("#sZip").value = store.get("housemath.zip.v1", "");
+
+  (function () {
+    const d = new Date(); const day = d.getDate(); d.setMonth(d.getMonth() + 1); if (d.getDate() !== day) d.setDate(0);
+    $$(".renewDate").forEach((el) => { el.textContent = d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); });
+  })();
 
   /* ---------- Pro early access list (Netlify Forms on the live site) ---------- */
   $("#wlForm").addEventListener("submit", async (e) => {
