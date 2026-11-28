@@ -1,4 +1,4 @@
-// Builds the HouseMath site into dist/index.html (one self-contained page).
+// Builds the HouseFlip site into dist/index.html (one self-contained page).
 import { build } from "esbuild";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 

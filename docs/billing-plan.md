@@ -5,7 +5,7 @@ Visitors can still use the calculator and see the first 3 houses of a search as 
 
 ## How it will work (Stripe)
 
-- One Stripe Product, "HouseMath membership", with a $19/month recurring Price.
+- One Stripe Product, "HouseFlip membership", with a $19/month recurring Price.
 - The first month is $1: Stripe Checkout in subscription mode with a one-time $1 coupon or an intro Price (first invoice $1, then $19). Card is collected at sign-up.
 - Stripe Customer Portal for cancel, card changes and receipts. It cancels at the end of the paid month, so nobody is charged again after canceling.
 - A Stripe webhook (Netlify Function) keeps each account's status: `active`, `past_due`, `canceled`.
@@ -27,4 +27,4 @@ Have a lawyer check the final checkout page and terms before taking real payment
 ## What Ali needs to do (when ready)
 
 - Create a Stripe account (free; Stripe takes 2.9% + 30¢ per charge, so the $1 month nets about 67¢).
-- Add the Stripe keys to Netlify. No money is spent by HouseMath without Ali's yes.
+- Add the Stripe keys to Netlify. No money is spent by HouseFlip without Ali's yes.

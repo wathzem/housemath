@@ -1,8 +1,8 @@
-# HouseMath
+# HouseFlip
 
 **Is this house a good deal?** A free, simple calculator for anyone buying a house: flippers, landlords and first-time buyers.
 
-Answer four questions (price, size, how much work it needs, what fixed-up homes nearby sell for) and HouseMath shows:
+Answer four questions (price, size, how much work it needs, what fixed-up homes nearby sell for) and HouseFlip shows:
 
 - **Fix and sell it:** the most you should offer (70% rule), repair cost, value after repairs, profit and a worst case
 - **Rent it out:** monthly cash flow, cash needed, return on cash and cap rate
