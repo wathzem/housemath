@@ -130,6 +130,9 @@ details.more[open] summary { margin-bottom: 12px; }
 .chips.small { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
 .chips.small .chip { text-align: center; justify-items: center; padding: 9px 8px; }
 .chips.small .chip[aria-pressed="true"] { padding: 9px 24px; }
+.linkbox { display: grid; gap: 12px; margin-bottom: 18px; border: 1px solid var(--accent); }
+.linkbox h2 { font-size: 20px; }
+.linkmsg { margin: 4px 0 10px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); font-size: 14px; }
 .addr { display: grid; gap: 8px; padding: 14px; margin: 4px 0 10px; border-radius: 14px; background: var(--accent-soft); }
 .addr-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .addr-row input { flex: 1 1 220px; min-width: 0; }
@@ -428,6 +431,14 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
       <span>Every kind of deal in one feed</span>
       <div class="tags"><span class="tag">Homes for sale</span><span class="tag">Foreclosures</span><span class="tag">Short sales</span><span class="tag">Price drops</span><span class="tag">New this week</span><span class="tag hl">Auctions soon</span></div>
     </div>
+    <form class="panel linkbox" id="linkForm" autocomplete="off">
+      <div><h2>Have a house in mind?</h2><p class="hint" style="margin:0">Paste a Zillow, Redfin, Realtor.com or Trulia link, or type the address. You'll get the repairs, max offer and profit.</p></div>
+      <div class="addr-row">
+        <input class="txt" id="linkInput" placeholder="https://www.zillow.com/homedetails/…  or  123 Main St, Dayton, OH" aria-label="House link or address">
+        <button class="btn" type="submit">Get estimate</button>
+      </div>
+      <p class="hint" id="linkErr" role="status"></p>
+    </form>
     <div class="facts-bar">
       <div><b class="num">500</b><span>homes checked per ZIP search</span></div>
       <div><b class="num">5</b><span>numbers on every house: value, repairs, max offer, profit, cash flow</span></div>
@@ -526,13 +537,14 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
         <p class="sub">Rough answers are fine. You can fine-tune later.</p>
 
         <form class="addr" id="addrForm" hidden>
-          <label class="qlabel" for="address">Have the address? We'll fill in what we can.</label>
+          <label class="qlabel" for="address">Have the address or a listing link? We'll fill in what we can.</label>
           <div class="addr-row">
             <input class="txt" id="address" autocomplete="street-address" placeholder="123 Main St, Dayton, OH 45402">
             <button class="btn" id="lookupBtn" type="submit">Fill in for me</button>
           </div>
           <p class="hint" id="lookupMsg" role="status"></p>
         </form>
+        <p class="linkmsg" id="linkMsg" hidden></p>
 
         <div class="step">
           <label class="qlabel" for="price"><span class="n">1</span>What's the price?</label>
@@ -903,7 +915,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     s = Object.assign({}, DEFAULTS, { downPaymentPct: DOWN[mode], buyClosingPct: mode === "live" ? 3 : 2, repairItems: [], customRepairs: [], comps: [], condition: null, beds: null, sqft: null, arv: null });
     sqftKnown = false;
     cs = Object.assign({}, C_DEFAULTS); fillCommercial();
-    openId = null; $("#dealName").value = "";
+    openId = null; $("#dealName").value = ""; $("#linkMsg").hidden = true;
     leaveExample(); fillInputs(); update();
     if (focus) (kind === "commercial" ? $("#cprice") : $("#price")).focus();
   }
@@ -1203,7 +1215,13 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     .catch(() => { $("#searchMsg").textContent = "Preview: live house search turns on once HouseFlip is online."; });
   $("#addrForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const btn = $("#lookupBtn"), msg = $("#lookupMsg"), address = $("#address").value.trim();
+    const btn = $("#lookupBtn"), msg = $("#lookupMsg");
+    let address = $("#address").value.trim();
+    if (D.looksLikeUrl(address)) {
+      const a = D.addressFromListingUrl(address);
+      if (!a) { msg.textContent = "Couldn't find an address in that link. Type the address instead."; return; }
+      address = a; $("#address").value = a;
+    }
     btn.disabled = true; btn.textContent = "Looking up…"; msg.textContent = "";
     try {
       const r = await fetch("/api/lookup?address=" + encodeURIComponent(address), { cache: "no-store" });
@@ -1244,6 +1262,30 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (VIEWS.includes(v)) go(v, false); });
   $("#heroFind").addEventListener("click", (e) => { e.preventDefault(); $("#searchForm").scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => $("#sZip").focus({ preventScroll: true }), 400); });
   go(location.hash.slice(1), false);
+
+  /* ---------- Paste a link or address ---------- */
+  $("#linkForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const raw = $("#linkInput").value.trim(), err = $("#linkErr");
+    err.textContent = "";
+    if (!raw) { err.textContent = "Paste a link or type an address."; return; }
+    const address = D.looksLikeUrl(raw) ? D.addressFromListingUrl(raw) : raw;
+    if (!address) { err.textContent = "Couldn't find an address in that link. Type the address instead, like 123 Main St, Dayton, OH 45402."; return; }
+    if (D.looksLikeUrl(raw) === false && !/\d/.test(raw)) { err.textContent = "Include the house number, like 123 Main St, Dayton, OH."; return; }
+    clearForm(false);
+    $("#dealName").value = address; $("#address").value = address;
+    if (kind !== "home") { kind = "home"; update(); }
+    go("calculator");
+    const m = $("#linkMsg"); m.hidden = false;
+    if (searchOn) {
+      m.textContent = `Looking up ${address}…`;
+      $("#addrForm").requestSubmit();
+      setTimeout(() => { m.hidden = true; }, 1500);
+    } else {
+      m.innerHTML = `<b>${escapeHtml(address)}</b><br>Type the asking price, pick the size and how much work it needs, and the estimate updates as you go. Once HouseFlip is online, the size, value and rent fill in automatically.`;
+      $("#price").focus();
+    }
+  });
 
   /* ---------- House search ---------- */
   let found = [], foundZip = "", shown = 24, searchOn = false;
