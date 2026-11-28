@@ -6,11 +6,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
 <style>
 /* Layout: a sticky top bar, then the calculator as the hero (inputs left, a running estimate sheet right),
-   then saved deals and a plain-language glossary. Dark-first, deep plum with a violet accent. */
+   then saved deals and a plain-language glossary. Dark-first, deep navy with a bright blue accent. */
 :root {
-  --bg: #0e0b14; --surface: #17121f; --raised: #1f1829; --line: #2c2438;
-  --fg: #efeaf6; --muted: #a99fba; --faint: #776d88;
-  --accent: #a27bff; --accent-ink: #120b20; --accent-soft: rgba(162,123,255,.14);
+  --bg: #0a0f1a; --surface: #111a2b; --raised: #172338; --line: #22314b;
+  --fg: #eaf1fb; --muted: #9fb0c9; --faint: #6c7d98;
+  --accent: #4f9dff; --accent-ink: #06142b; --accent-soft: rgba(79,157,255,.15);
   --good: #5fd6a0; --bad: #ff8193; --warn: #f2c56b;
   --good-soft: rgba(95,214,160,.12); --bad-soft: rgba(255,129,147,.12); --warn-soft: rgba(242,197,107,.12);
   --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
@@ -20,17 +20,17 @@
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
-  --bg: #f6f3fa; --surface: #ffffff; --raised: #f1ecf8; --line: #e2dbec;
-  --fg: #1b1525; --muted: #625874; --faint: #8b819b;
-  --accent: #6a3fd8; --accent-ink: #ffffff; --accent-soft: rgba(106,63,216,.1);
+  --bg: #f3f7fc; --surface: #ffffff; --raised: #e9f0f9; --line: #d8e2ef;
+  --fg: #0f1a2b; --muted: #4f5f78; --faint: #7f8da3;
+  --accent: #1f6fe5; --accent-ink: #ffffff; --accent-soft: rgba(31,111,229,.1);
   --good: #0f8a5a; --bad: #c8334b; --warn: #9a6a07;
   --good-soft: rgba(15,138,90,.1); --bad-soft: rgba(200,51,75,.09); --warn-soft: rgba(154,106,7,.1);
   color-scheme: light;
 } }
 :root[data-theme="light"] {
-  --bg: #f6f3fa; --surface: #ffffff; --raised: #f1ecf8; --line: #e2dbec;
-  --fg: #1b1525; --muted: #625874; --faint: #8b819b;
-  --accent: #6a3fd8; --accent-ink: #ffffff; --accent-soft: rgba(106,63,216,.1);
+  --bg: #f3f7fc; --surface: #ffffff; --raised: #e9f0f9; --line: #d8e2ef;
+  --fg: #0f1a2b; --muted: #4f5f78; --faint: #7f8da3;
+  --accent: #1f6fe5; --accent-ink: #ffffff; --accent-soft: rgba(31,111,229,.1);
   --good: #0f8a5a; --bad: #c8334b; --warn: #9a6a07;
   --good-soft: rgba(15,138,90,.1); --bad-soft: rgba(200,51,75,.09); --warn-soft: rgba(154,106,7,.1);
   color-scheme: light;
@@ -148,7 +148,7 @@ details.more[open] summary { margin-bottom: 12px; }
 .kind { margin-top: 6px; margin-bottom: 0; }
 .navbtn { appearance: none; border: 0; background: none; font: inherit; color: var(--muted); font-size: 14px; padding: 6px 10px; border-radius: 999px; cursor: pointer; }
 .navbtn:hover { color: var(--fg); background: var(--raised); }
-.welcome { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(8, 5, 14, .62); backdrop-filter: blur(6px); padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.welcome { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(4, 9, 18, .62); backdrop-filter: blur(6px); padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .wbox { width: min(560px, 100%); max-height: 100%; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 24px; display: grid; gap: 10px; }
 .wbox h2 { font-size: 26px; }
 .wbox .qlabel { margin: 8px 0 0; }
@@ -167,7 +167,7 @@ details.more[open] summary { margin-bottom: 12px; }
 .dollar { display: grid; justify-items: start; gap: 0; padding: 18px 20px; border-radius: 16px; background: var(--accent-soft); }
 .dollar p { margin: 0; }
 .dollar .was { color: var(--muted); font-size: 15px; } .dollar .was s { color: var(--faint); }
-.dollar .one { font-family: var(--display); font-weight: 700; font-size: clamp(72px, 14vw, 112px); line-height: .95; color: var(--accent); letter-spacing: -0.03em; }
+.dollar .one { font-family: var(--display); font-weight: 700; font-size: clamp(48px, 9vw, 76px); line-height: .95; color: var(--accent); letter-spacing: -0.03em; }
 .dollar .unlock { font-family: var(--display); font-size: 20px; font-weight: 700; color: var(--fg); }
 .btn.big1 { font-size: 17px; padding: 14px 26px; }
 .offer { display: inline-flex; align-items: center; gap: 14px; justify-self: start; text-decoration: none; color: var(--fg); padding: 10px 18px 10px 12px; border-radius: 18px; border: 1px solid var(--accent); background: var(--accent-soft); }
@@ -348,7 +348,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   <a href="#houses" data-tab="houses"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Deals</span></a>
   <a href="#calculator" data-tab="calculator"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg><span>Calculator</span></a>
   <a href="#saved" data-tab="saved"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg><span>Saved</span></a>
-  <a href="#pro" data-tab="pro" class="tab-offer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.4 0-2.5.7-2.5 1.9 0 2.7 5.2 1.4 5.2 4.2 0 1.2-1.2 1.9-2.7 1.9-1.2 0-2.2-.5-2.7-1.3M12 6.5V8M12 16v1.5"/></svg><span>Just $1</span></a>
+  <a href="#pro" data-tab="pro" class="tab-offer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.4 0-2.5.7-2.5 1.9 0 2.7 5.2 1.4 5.2 4.2 0 1.2-1.2 1.9-2.7 1.9-1.2 0-2.2-.5-2.7-1.3M12 6.5V8M12 16v1.5"/></svg><span>Free trial</span></a>
   <a href="#learn" data-tab="learn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.7h.01"/></svg><span>Learn</span></a>
 </nav>
 
@@ -360,9 +360,9 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
       <p>HouseFlip checks every home for sale in your ZIP code, runs the numbers on each one, and puts the best deals on top. No spreadsheets. No guessing.</p>
       <div class="cta-row">
         <a class="btn big1" href="#searchForm" id="heroFind">Find deals near me</a>
-        <a class="btn ghost big1" href="#pro">Start for $1</a>
+        <a class="btn ghost big1" href="#pro">Try 7 days free</a>
       </div>
-      <ul class="checks"><li>$1 for your first month</li><li>Cancel anytime online</li><li>Works on your phone</li></ul>
+      <ul class="checks"><li>7 days free</li><li>Cancel anytime online</li><li>Works on your phone</li></ul>
     </div>
     <div class="phone" aria-label="Example of a HouseFlip deal list">
       <div class="phone-in">
@@ -378,7 +378,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
       <div><b class="num">500</b><span>homes checked per ZIP search</span></div>
       <div><b class="num">5</b><span>numbers on every house: value, repairs, max offer, profit, cash flow</span></div>
       <div><b class="num">3</b><span>plans compared: flip, rent or live in it</span></div>
-      <div><b class="num">$1</b><span>for your first month</span></div>
+      <div><b class="num">7</b><span>days free to try everything</span></div>
     </div>
   </div>
   <div class="wrap">
@@ -431,8 +431,8 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     <div class="faq">
       <details><summary>Where do the houses come from?</summary><p>Homes listed for sale, from RentCast, a licensed property data provider. HouseFlip doesn't make up listings.</p></details>
       <details><summary>How does HouseFlip know a house is cheap?</summary><p>It compares the price per square foot with other homes for sale in the same ZIP, then subtracts the repair cost you choose. It's a starting point, so always check recent sales before you offer.</p></details>
-      <details><summary>What do I get for $1?</summary><p>Full access for your first month: every house in every search, plus new features as they launch. After that it's $19 a month.</p></details>
-      <details><summary>How do I cancel?</summary><p>Online, from your account page, in two clicks. No phone call. If you cancel during the $1 month, you're never charged $19.</p></details>
+      <details><summary>What do I get in the free trial?</summary><p>Full access for 7 days: every house in every search, plus new features as they launch. You add a card when you sign up, and nothing is charged during the 7 days. After that it's $19 a month.</p></details>
+      <details><summary>How do I cancel?</summary><p>Online, from your account page, in two clicks. No phone call. If you cancel during the 7-day trial, you're never charged.</p></details>
       <details><summary>Will you remind me before I'm charged?</summary><p>Yes. We email you 3 days before your first $19 charge.</p></details>
       <details><summary>Is this financial advice?</summary><p>No. HouseFlip gives estimates to help you decide what to look at. Check repairs, value and loan terms with licensed pros before you buy.</p></details>
     </div>
@@ -441,8 +441,8 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   <div class="wrap lp-sec">
     <div class="final-cta">
       <h2>Ready to find your next deal?</h2>
-      <p>Get every deal in your area for <b>$1</b> your first month.</p>
-      <a class="btn big1" href="#pro">Start for $1</a>
+      <p>Get every deal in your area <b>free for 7 days</b>.</p>
+      <a class="btn big1" href="#pro">Start my free trial</a>
       <p class="fine" style="margin:0">Then $19 a month. Cancel anytime.</p>
     </div>
   </div>
@@ -635,15 +635,15 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
 
 <section class="block view" id="pro">
   <div class="wrap">
-    <h2>Every deal. Just <span class="hl1">$1</span>.</h2>
+    <h2>Every deal. <span class="hl1">7 days free.</span></h2>
     <p class="lead">Anyone can scroll listing sites for hours. HouseFlip checks your area for you, runs the numbers on every new house, and only bothers you when one is worth a look.</p>
     <div class="plans one">
       <div class="plan pro">
         <div class="plan-top"><h3>HouseFlip membership</h3><span class="tag hl">Opening soon</span></div>
         <div class="dollar">
-          <p class="was">Your first month <s>$19</s></p>
-          <p class="one">$1</p>
-          <p class="unlock">Unlock every deal for just one dollar</p>
+          <p class="was">Try everything</p>
+          <p class="one">7 days free</p>
+          <p class="unlock">Every deal, every search, no charge for a week</p>
         </div>
         <p class="renew">Then $19 a month. Cancel anytime online in two clicks.</p>
         <ul>
@@ -655,7 +655,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
           <li><b>Deal reports to share.</b> A clean one-page summary for a lender, partner or spouse.</li>
           <li><b>Your deals everywhere.</b> Unlimited saved deals on your phone and computer.</li>
         </ul>
-        <p class="terms" id="renewTerms">If you join today, you pay $1 now. Your membership then renews automatically at $19 a month starting <b class="renewDate"></b>, and every month after, until you cancel. We email you 3 days before your first $19 charge. Cancel anytime from your account page, and you won't be charged again.</p>
+        <p class="terms" id="renewTerms">If you start today, you pay $0 now. When your free trial ends on <b class="renewDate"></b>, your card is charged $19, and then $19 every month until you cancel. We email you 3 days before your first charge. Cancel anytime from your account page before then and you pay nothing.</p>
         <form class="wl" id="wlForm" name="pro-waitlist" method="POST" data-netlify="true" netlify-honeypot="company">
           <input type="hidden" name="form-name" value="pro-waitlist">
           <p hidden><label>Leave this empty <input name="company"></label></p>
@@ -663,8 +663,8 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
           <input type="hidden" name="goal" id="wlGoal">
           <label class="f">Email<input class="txt" type="email" name="email" id="wlEmail" required placeholder="you@email.com"></label>
           <label class="f">ZIP code you're searching<input class="txt" name="zip" id="wlZip" inputmode="numeric" maxlength="5" placeholder="45402"></label>
-          <button class="btn big1" type="submit" id="wlBtn">Save my $1 spot</button>
-          <p class="hint" id="wlMsg" role="status">Sign-up isn't open yet. Join the list and we'll email you when $1 sign-up opens. No card needed today.</p>
+          <button class="btn big1" type="submit" id="wlBtn">Save my free trial spot</button>
+          <p class="hint" id="wlMsg" role="status">Sign-up isn't open yet. Join the list and we'll email you when free trials open. No card needed today.</p>
         </form>
       </div>
     </div>
@@ -1172,10 +1172,10 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   function lockedCards(n) {
     const ghost = `<div class="card locked" aria-hidden="true"><div class="ghostcard" style="display:grid;gap:10px"><div class="bar" style="width:45%;height:20px"></div><div class="bar" style="width:70%"></div><div class="bar" style="width:85%"></div><div class="bar" style="width:60%"></div></div></div>`;
     return ghost.repeat(Math.min(3, n)) + `<div class="lockbox">
-      <h3>Unlock ${n} more deal${n === 1 ? "" : "s"} in ${foundZip} for just <span class="hl1">$1</span></h3>
+      <h3>Unlock ${n} more deal${n === 1 ? "" : "s"} in ${foundZip} <span class="hl1">free for 7 days</span></h3>
       <p>See every house, get alerts the day a deal is posted, and watch several areas.</p>
-      <a class="btn big1" href="#pro">Get every deal for $1</a>
-      <p class="fine" style="margin:0">$1 for your first month, then $19 a month. Cancel anytime.</p>
+      <a class="btn big1" href="#pro">Start my free trial</a>
+      <p class="fine" style="margin:0">7 days free, then $19 a month. Cancel anytime.</p>
     </div>`;
   }
   function renderHouses() {
@@ -1248,7 +1248,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   $("#sZip").value = store.get("housemath.zip.v1", "");
 
   (function () {
-    const d = new Date(); const day = d.getDate(); d.setMonth(d.getMonth() + 1); if (d.getDate() !== day) d.setDate(0);
+    const d = new Date(); d.setDate(d.getDate() + 7);
     $$(".renewDate").forEach((el) => { el.textContent = d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); });
   })();
 
