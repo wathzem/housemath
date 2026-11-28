@@ -185,7 +185,24 @@ details.more[open] summary { margin-bottom: 12px; }
 .wl { display: grid; gap: 10px; margin-top: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
 
 .hero .h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.08; font-weight: 700; max-width: 22ch; }
-#calculator { border-top: 1px solid var(--line); margin-top: 28px; }
+.view[hidden] { display: none !important; }
+.tabs { position: fixed; z-index: 9; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(12px); }
+.tabs a { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--muted); font-weight: 500; border-radius: 12px; }
+.tabs a svg { width: 22px; height: 22px; flex: none; }
+.tabs a:hover { color: var(--fg); }
+.tabs a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
+.tabs a.tab-offer:not([aria-current="page"]) span { color: var(--accent); font-weight: 700; }
+@media (max-width: 899px) {
+  .tabs { left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 6px max(6px, env(safe-area-inset-left, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
+  .tabs a { flex-direction: column; gap: 2px; font-size: 11px; padding: 6px 0 4px; justify-content: center; }
+  body { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (min-width: 900px) {
+  .tabs { top: 59px; bottom: 0; left: 0; width: 200px; display: flex; flex-direction: column; gap: 4px; padding: 18px 12px; border-right: 1px solid var(--line); }
+  .tabs a { padding: 10px 12px; font-size: 15px; }
+  .view, footer { margin-left: 200px; }
+  .top .wrap { max-width: none; padding-left: 24px; padding-right: 24px; }
+}
 .search { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); align-items: end; }
 .search .sopts { grid-column: 1 / -1; display: flex; gap: 16px; flex-wrap: wrap; }
 .search .btn { grid-column: 1 / -1; justify-self: start; }
@@ -280,18 +297,19 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><path d="M8 15.5 16 9l8 6.5V24H8z" fill="none" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linejoin="round"/><path d="M13 19h6M16 16v6" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linecap="round"/></svg>
       HouseFlip
     </a>
-    <nav aria-label="Sections">
-      <a href="#houses">Houses</a>
-      <a href="#calculator" class="hide-sm">Calculator</a>
-      <a href="#saved" class="hide-sm">My deals</a>
-      <a href="#pro">Pro</a>
-      <a href="#learn" class="hide-sm">How it works</a>
-      <button class="navbtn" type="button" id="prefsBtn">Settings</button>
-    </nav>
+    <button class="navbtn" type="button" id="prefsBtn">Settings</button>
   </div>
 </header>
 
-<section class="houses" id="houses">
+<nav class="tabs" id="tabs" aria-label="Main">
+  <a href="#houses" data-tab="houses"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Deals</span></a>
+  <a href="#calculator" data-tab="calculator"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg><span>Calculator</span></a>
+  <a href="#saved" data-tab="saved"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg><span>Saved</span></a>
+  <a href="#pro" data-tab="pro" class="tab-offer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.4 0-2.5.7-2.5 1.9 0 2.7 5.2 1.4 5.2 4.2 0 1.2-1.2 1.9-2.7 1.9-1.2 0-2.2-.5-2.7-1.3M12 6.5V8M12 16v1.5"/></svg><span>Just $1</span></a>
+  <a href="#learn" data-tab="learn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.7h.01"/></svg><span>Learn</span></a>
+</nav>
+
+<section class="houses view" id="houses">
   <div class="wrap hero">
     <h1>Find houses priced <em>below what they're worth</em></h1>
     <p>Search homes for sale in any ZIP code. HouseFlip runs the numbers on every house and puts the cheapest deals first.</p>
@@ -320,7 +338,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   </div>
 </section>
 
-<main id="calculator">
+<main id="calculator" class="view">
   <div class="wrap hero">
     <h2 class="h1">Run the numbers on any <span id="heroNoun">house</span></h2>
     <p id="heroSub">Answer a few quick questions. HouseFlip estimates the repair cost, what it's worth, your profit or monthly cost, and the most you should offer.</p>
@@ -497,7 +515,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
 </main>
 
 
-<section class="block" id="saved">
+<section class="block view" id="saved">
   <div class="wrap">
     <h2>My deals</h2>
     <p class="lead">Your saved houses, best numbers first. Tap one to open it in the calculator.</p>
@@ -505,7 +523,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   </div>
 </section>
 
-<section class="block" id="pro">
+<section class="block view" id="pro">
   <div class="wrap">
     <h2>Every deal. Just <span class="hl1">$1</span>.</h2>
     <p class="lead">Anyone can scroll listing sites for hours. HouseFlip checks your area for you, runs the numbers on every new house, and only bothers you when one is worth a look.</p>
@@ -543,7 +561,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   </div>
 </section>
 
-<section class="block" id="learn">
+<section class="block view" id="learn">
   <div class="wrap">
     <h2>The words, in plain English</h2>
     <p class="lead">You don't need to know these to use HouseFlip, but they help when you talk to sellers, lenders and agents.</p>
@@ -941,7 +959,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
         <header><div><h3>${escapeHtml(d.name)}</h3><div class="who">${d.kind === "commercial" ? C_MODE_LABEL[d.mode] : MODE_LABEL[d.mode]} · ${money(d.kind === "commercial" ? d.cstate.price : d.state.purchasePrice)}</div></div><span class="pill ${d.grade}">${LABEL[d.grade]}</span></header>
         <div class="row">${d.stats.map(([k, v]) => `<span>${k} <span class="num">${v}</span></span>`).join("")}</div>
         <button class="link" type="button" data-del="${d.id}" style="justify-self:start;color:var(--faint);font-size:13px">Remove</button>
-      </div>`).join("") : `<div class="empty">No saved deals yet. Run the numbers on a house above and tap Save.</div>`;
+      </div>`).join("") : `<div class="empty">No saved deals yet. Open a house from Deals, or use the Calculator, and tap Save.</div>`;
   }
   function escapeHtml(t) { return String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
   $("#saveBtn").addEventListener("click", () => {
@@ -955,7 +973,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     if (idx >= 0) deals[idx] = rec; else deals.push(rec);
     const ok = store.set(KEY, deals);
     openId = rec.id; leaveExample();
-    $("#saveMsg").textContent = ok ? `Saved “${rec.name}”. It's in My deals below.` : "Couldn't save in this browser (private mode or storage is blocked).";
+    $("#saveMsg").textContent = ok ? `Saved “${rec.name}”. It's in Saved.` : "Couldn't save in this browser (private mode or storage is blocked).";
     renderDeals();
   });
   $("#deals").addEventListener("click", (e) => {
@@ -969,7 +987,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     s = Object.assign({}, DEFAULTS, d.state); mode = d.mode; kind = d.kind || "home"; if (d.cstate) cs = Object.assign({}, C_DEFAULTS, d.cstate); fillCommercial(); sqftKnown = !!d.sqftKnown; openId = d.id;
     $("#dealName").value = d.name; $("#saveMsg").textContent = "Editing a saved deal. Tap Save to update it.";
     leaveExample(); fillInputs(); update();
-    document.getElementById("calculator").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    go("calculator");
   }
 
   /* ---------- Address lookup (only on the live site, when it's switched on) ---------- */
@@ -1007,6 +1025,23 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
       btn.textContent = "Fill in for me"; btn.disabled = false;
     }
   });
+
+  /* ---------- Screens (bottom tabs on phones, side bar on computers) ---------- */
+  const VIEWS = ["houses", "calculator", "saved", "pro", "learn"];
+  function go(v, push = true) {
+    if (!VIEWS.includes(v)) v = "houses";
+    $$(".view").forEach((el) => { el.hidden = el.id !== v; });
+    $$("[data-tab]").forEach((a) => { if (a.dataset.tab === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    if (push) { try { history.replaceState(null, "", "#" + v); } catch {} }
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]'); if (!a) return;
+    const v = a.getAttribute("href").slice(1);
+    if (VIEWS.includes(v)) { e.preventDefault(); go(v); }
+  });
+  window.addEventListener("hashchange", () => go(location.hash.slice(1), false));
+  go(location.hash.slice(1), false);
 
   /* ---------- House search ---------- */
   let found = [], foundZip = "", shown = 24, searchOn = false;
@@ -1097,7 +1132,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
       purchasePrice: l.price, beds: l.beds ? Math.min(5, Math.round(l.beds)) : null, sqft: l.sqft, condition: $("#sWork").value, arv: ppsf && l.sqft ? Math.round(ppsf * l.sqft / 1000) * 1000 : null });
     sqftKnown = !!l.sqft; kind = "home"; openId = null; leaveExample();
     $("#dealName").value = l.address; fillInputs(); update();
-    $("#calculator").scrollIntoView({ behavior: "smooth" });
+    go("calculator");
   });
   $("#sZip").value = store.get("housemath.zip.v1", "");
 
