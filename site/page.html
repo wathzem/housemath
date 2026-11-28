@@ -89,7 +89,18 @@ label.f { display: grid; gap: 5px; font-size: 13px; color: var(--muted); min-wid
 .chip b { font-size: 14px; font-weight: 600; }
 .chip span { font-size: 12px; color: var(--muted); }
 .chip .num { font-size: 11.5px; color: var(--faint); }
-.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.chip { position: relative; }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); padding-right: 30px; }
+.chip[aria-pressed="true"]::after { content: ""; position: absolute; top: 8px; right: 8px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--good) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4l2.6 2.6L12 5.6' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; }
+.compare h2 { font-size: 15px; margin-bottom: 4px; }
+.compare .rows { display: grid; gap: 8px; margin-top: 10px; }
+.crow { appearance: none; font: inherit; color: var(--fg); text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  border: 1px solid var(--line); background: var(--bg); border-radius: 12px; padding: 10px 12px; }
+.crow[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.crow small { display: block; color: var(--muted); font-size: 12px; }
+.crow .num { font-size: 18px; white-space: nowrap; }
+.crow .num.pos { color: var(--good); } .crow .num.neg { color: var(--bad); } .crow .num.na { color: var(--faint); font-size: 14px; }
 
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin-bottom: 14px; }
 .seg button { appearance: none; border: 0; background: none; color: var(--muted); padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 13.5px; cursor: pointer; }
@@ -118,6 +129,7 @@ details.more[open] summary { margin-bottom: 12px; }
 .step .link { justify-self: start; }
 .chips.small { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
 .chips.small .chip { text-align: center; justify-items: center; padding: 9px 8px; }
+.chips.small .chip[aria-pressed="true"] { padding: 9px 24px; }
 .addr { display: grid; gap: 8px; padding: 14px; margin: 4px 0 10px; border-radius: 14px; background: var(--accent-soft); }
 .addr-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .addr-row input { flex: 1 1 220px; min-width: 0; }
@@ -126,6 +138,8 @@ details.more[open] summary { margin-bottom: 12px; }
 .fine-tune > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .fine-tune > summary::-webkit-details-marker { display: none; }
 .fine-tune > summary::after { content: "+"; font-family: var(--mono); color: var(--accent); font-size: 18px; }
+.wbox .qlabel { flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
+.wbox .qlabel .hint { font-family: var(--body, inherit); margin: 0; white-space: nowrap; }
 .fine-tune[open] > summary::after { content: "−"; }
 .fine-tune > summary b { font-family: var(--display); font-size: 17px; font-weight: 600; margin-right: 6px; }
 .ft { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
@@ -389,6 +403,11 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
 
     <aside class="sheet" aria-live="polite">
       <div class="verdict" id="verdict"></div>
+      <div class="panel compare" id="compare" style="margin-top:14px" hidden>
+        <h2>Your plans side by side</h2>
+        <p class="hint" style="margin:0">Same house, each plan you picked. Tap one to see its details.</p>
+        <div class="rows" id="compareRows"></div>
+      </div>
       <div class="panel" style="margin-top:14px">
         <div class="big" id="big"></div>
         <div class="formula" id="formula"></div>
@@ -483,13 +502,13 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
 <div class="welcome" id="welcome" hidden>
   <div class="wbox" role="dialog" aria-modal="true" aria-labelledby="wTitle">
     <h2 id="wTitle">Welcome to HouseMath</h2>
-    <p class="sub">Two quick questions so we can set things up for you. You can change these anytime in Settings.</p>
-    <p class="qlabel">What are you looking for?</p>
+    <p class="sub">Two quick questions so we can set things up for you. Pick as many as fit. You can change these anytime in Settings.</p>
+    <p class="qlabel">What are you looking for? <span class="hint">Pick one or both</span></p>
     <div class="chips small" id="wKind" role="group" aria-label="What are you looking for?">
       <button type="button" class="chip" data-wkind="home" aria-pressed="false"><b>Homes</b><span>Houses, condos, small multi-family</span></button>
       <button type="button" class="chip" data-wkind="commercial" aria-pressed="false"><b>Commercial buildings</b><span>Retail, office, apartments, warehouses</span></button>
     </div>
-    <p class="qlabel">What's your plan?</p>
+    <p class="qlabel">What's your plan? <span class="hint">Pick all that fit</span></p>
     <div class="chips small" id="wGoal" role="group" aria-label="What's your plan?">
       <button type="button" class="chip" data-wgoal="flip" aria-pressed="false"><b data-l="flip"></b><span data-d="flip"></span></button>
       <button type="button" class="chip" data-wgoal="rent" aria-pressed="false"><b data-l="rent"></b><span data-d="rent"></span></button>
@@ -625,27 +644,41 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     $$("[data-l]").forEach((el) => { el.textContent = LABELS[welcomeKind() ][el.dataset.l][0]; });
     $$("[data-d]").forEach((el) => { el.textContent = LABELS[welcomeKind()][el.dataset.d][1]; });
   }
-  let wKind = null, wGoal = null;
-  const welcomeKind = () => (!$("#welcome").hidden && wKind) || kind;
+  let wKinds = [], wGoals = [], myKinds = [], myGoals = [];
+  const GOALS = ["flip", "rent", "live"];
+  const welcomeKind = () => (!$("#welcome").hidden && wKinds.length ? (wKinds.includes("home") ? "home" : "commercial") : kind);
+  const toggle = (arr, v) => (arr.includes(v) ? arr.filter((x) => x !== v) : arr.concat(v));
+  function readPrefs(p) {
+    if (!p) return null;
+    const kinds = (Array.isArray(p.kinds) ? p.kinds : [p.kind]).filter((k) => k === "home" || k === "commercial");
+    const goals = (Array.isArray(p.goals) ? p.goals : [p.goal]).filter((g) => GOALS.includes(g));
+    return { kinds, goals, kind: kinds.includes(p.kind) ? p.kind : kinds[0], goal: goals.includes(p.goal) ? p.goal : goals[0] };
+  }
   function setKind(k) { kind = k; update(); }
   $$("[data-kind]").forEach((b) => b.addEventListener("click", () => { setKind(b.dataset.kind); savePrefs(); }));
-  function savePrefs() { store.set(PREFS, { kind, goal: mode }); }
+  function savePrefs() { store.set(PREFS, { kinds: myKinds, goals: myGoals, kind, goal: mode }); }
   function openWelcome() {
-    const p = store.get(PREFS, null);
-    wKind = p ? p.kind : null; wGoal = p ? p.goal : null;
+    const p = readPrefs(store.get(PREFS, null));
+    wKinds = p ? p.kinds.slice() : []; wGoals = p ? p.goals.slice() : [];
     $("#welcome").hidden = false; renderWelcome();
     (document.querySelector("[data-wkind]") || {}).focus?.();
   }
   function renderWelcome() {
-    $$("[data-wkind]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.wkind === wKind)));
-    $$("[data-wgoal]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.wgoal === wGoal)));
-    $("#wGo").disabled = !(wKind && wGoal);
+    $$("[data-wkind]").forEach((b) => b.setAttribute("aria-pressed", String(wKinds.includes(b.dataset.wkind))));
+    $$("[data-wgoal]").forEach((b) => b.setAttribute("aria-pressed", String(wGoals.includes(b.dataset.wgoal))));
+    $("#wGo").disabled = !(wKinds.length && wGoals.length);
     applyLabels();
   }
-  $("#wKind").addEventListener("click", (e) => { const b = e.target.closest("[data-wkind]"); if (b) { wKind = b.dataset.wkind; renderWelcome(); } });
-  $("#wGoal").addEventListener("click", (e) => { const b = e.target.closest("[data-wgoal]"); if (b) { wGoal = b.dataset.wgoal; renderWelcome(); } });
+  $("#wKind").addEventListener("click", (e) => { const b = e.target.closest("[data-wkind]"); if (b) { wKinds = toggle(wKinds, b.dataset.wkind); renderWelcome(); } });
+  $("#wGoal").addEventListener("click", (e) => { const b = e.target.closest("[data-wgoal]"); if (b) { wGoals = toggle(wGoals, b.dataset.wgoal); renderWelcome(); } });
   function closeWelcome() { $("#welcome").hidden = true; applyLabels(); }
-  $("#wGo").addEventListener("click", () => { kind = wKind; switchMode(wGoal); savePrefs(); closeWelcome(); update(); });
+  $("#wGo").addEventListener("click", () => {
+    myKinds = ["home", "commercial"].filter((k) => wKinds.includes(k));
+    myGoals = GOALS.filter((g) => wGoals.includes(g));
+    if (!myKinds.includes(kind)) kind = myKinds[0];
+    switchMode(myGoals.includes(mode) ? mode : myGoals[0]);
+    savePrefs(); closeWelcome(); update();
+  });
   $("#wSkip").addEventListener("click", () => { savePrefs(); closeWelcome(); });
   $("#welcome").addEventListener("keydown", (e) => { if (e.key === "Escape") { savePrefs(); closeWelcome(); } });
   $("#prefsBtn").addEventListener("click", openWelcome);
@@ -689,14 +722,55 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     return { grade: g, stats: [["Max offer", money(r.maxOffer)], ["Cash flow", money(r.cashFlowYear / 12) + "/mo"]] };
   }
 
+  /* ---------- Compare plans ---------- */
+  function homeInputsFor(g) {
+    const i = inputs(g);
+    if (g !== mode) {
+      if (s.downPaymentPct === DOWN[mode]) i.downPaymentPct = DOWN[g];
+      if (g === "live" && s.buyClosingPct === 2) i.buyClosingPct = 3; else if (g !== "live" && s.buyClosingPct === 3) i.buyClosingPct = 2;
+    }
+    return i;
+  }
+  function headline(g) {
+    if (kind === "commercial") {
+      const price = cs.price || 0, repairs = cs.repairs || 0;
+      if (!price) return { label: "Add the price" };
+      const r = D.commercialMath({ price, grossRentYear: (cs.rentMonth || 0) * 12, vacancyPct: cs.vacancyPct ?? 10, expensesYear: cs.expensesYear, repairs, marketCapRatePct: cs.marketCapRatePct ?? 7.5, downPaymentPct: cs.downPaymentPct ?? 25, ratePct: cs.ratePct ?? 7.5 });
+      if (g === "live") return { label: "Monthly cost to own", value: (r.debtServiceYear + (cs.expensesYear || price * 0.025)) / 12, neutral: true };
+      if (!cs.rentMonth) return { label: "Add the rent" };
+      if (g === "flip") return { label: "Profit if you sell", value: r.valueAtMarketCap * 0.94 - (price * 1.03 + repairs) };
+      return { label: "Cash flow a month", value: r.cashFlowYear / 12, suffix: "/mo" };
+    }
+    const i = homeInputsFor(g), a = D.analyzeDeal(i);
+    if (!i.purchasePrice) return { label: "Add the price" };
+    if (g === "live") { const h = D.homeBuyerMath(i, a.rehab.total.mid, a.arv.value); return { label: "Monthly payment", value: h.monthlyTotal, suffix: "/mo", neutral: true }; }
+    if (g === "rent") return a.rental ? { label: "Cash flow a month", value: a.rental.cashFlowMonthly, suffix: "/mo" } : { label: "Add the rent" };
+    return a.flip ? { label: "Profit if you sell", value: a.flip.profit } : { label: "Add the value after repairs" };
+  }
+  function renderCompare() {
+    const goals = myGoals.length > 1 ? myGoals : [];
+    $("#compare").hidden = !goals.length;
+    if (!goals.length) return;
+    $("#compareRows").innerHTML = goals.map((g) => {
+      const h = headline(g);
+      const val = h.value == null ? `<span class="num na">${h.label}</span>` : `<span class="num ${h.neutral ? "" : h.value >= 0 ? "pos" : "neg"}">${money(h.value)}${h.suffix || ""}</span>`;
+      return `<button type="button" class="crow" data-cmp="${g}" aria-current="${g === mode}"><span><b>${LABELS[kind][g][0]}</b><small>${h.value == null ? "Needs one more number" : h.label}</small></span>${val}</button>`;
+    }).join("");
+  }
+  $("#compareRows").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cmp]"); if (!b || b.dataset.cmp === mode) return;
+    switchMode(b.dataset.cmp); savePrefs(); update();
+    if (b.dataset.cmp === "rent" && kind === "home" && !s.monthlyRent) $("#rent").focus();
+  });
+
   /* ---------- Compute + render ---------- */
-  function inputs() {
+  function inputs(m = mode) {
     const i = Object.assign({}, s);
     if ((s.repairItems || []).length) i.condition = null;
     i.comps = (s.comps || []).filter((c) => c.price > 0);
     if (i.comps.length) i.arv = null;
-    if (mode !== "rent") i.monthlyRent = null;
-    if (mode !== "flip") i.financed = false;
+    if (m !== "rent") i.monthlyRent = null;
+    if (m !== "flip") i.financed = false;
     return i;
   }
 
@@ -712,7 +786,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     $("#heroNoun").textContent = com ? "building" : "house";
     $("#crentLabel").textContent = mode === "flip" ? "What could all the tenants pay each month once it's fixed up?" : "How much rent do all the tenants pay each month?";
     $$("#comPanel .step").forEach((el, k) => { if (k === 1 || k === 3) el.hidden = com && mode === "live"; });
-    applyLabels();
+    applyLabels(); renderCompare();
     if (com) {
       const sm = renderCommercial();
       $("#warns").hidden = false;
@@ -897,8 +971,8 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     } finally { btn.disabled = false; }
   });
 
-  const prefs = store.get(PREFS, null);
-  if (prefs) { kind = prefs.kind === "commercial" ? "commercial" : "home"; if (LABELS.home[prefs.goal]) switchMode(prefs.goal); }
+  const prefs = readPrefs(store.get(PREFS, null));
+  if (prefs) { myKinds = prefs.kinds; myGoals = prefs.goals; kind = prefs.kind || "home"; if (prefs.goal) switchMode(prefs.goal); }
   fillInputs(); fillCommercial(); update(); renderDeals();
   if (!prefs) openWelcome();
 })();
