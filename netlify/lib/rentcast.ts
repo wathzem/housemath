@@ -42,12 +42,48 @@ export function ipAllowed(req: Request, perDay: number, bucket: string) {
   return b.n <= perDay;
 }
 
+/** Gives back requests reserved for a call that failed before RentCast counted it. */
+export async function refund(n: number) {
+  const store = getStore("usage");
+  const { used } = await usage();
+  await store.set(`rentcast-${month()}`, String(Math.max(0, used - n)));
+}
+
+export class RentCastError extends Error {
+  constructor(public status: number, public detail: string) {
+    super(`RentCast ${status}: ${detail}`);
+  }
+}
+
 export async function rentcast(path: string, params: Record<string, string>) {
-  const res = await fetch(`${BASE}${path}?${new URLSearchParams(params)}`, {
-    headers: { Accept: "application/json", "X-Api-Key": process.env.RENTCAST_API_KEY! },
-    signal: AbortSignal.timeout(20000),
-  });
+  const key = (process.env.RENTCAST_API_KEY ?? "").trim().replace(/^["']|["']$/g, "");
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}?${new URLSearchParams(params)}`, {
+      headers: { Accept: "application/json", "X-Api-Key": key },
+      signal: AbortSignal.timeout(9000),
+    });
+  } catch (e) {
+    throw new RentCastError(0, e instanceof Error && e.name === "TimeoutError" ? "timed out" : String(e));
+  }
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`RentCast ${res.status}`);
+  if (!res.ok) {
+    const text = (await res.text().catch(() => "")).slice(0, 300);
+    let detail = text;
+    try { const j = JSON.parse(text); detail = j.message || j.error || text; } catch {}
+    throw new RentCastError(res.status, detail || res.statusText);
+  }
   return res.json();
+}
+
+/** Plain-English reason for a failed RentCast call, plus the raw code so we can diagnose it. */
+export function explain(e: unknown) {
+  if (!(e instanceof RentCastError)) return `Something went wrong on our side (${String(e).slice(0, 120)}).`;
+  const why =
+    e.status === 401 || e.status === 403 ? "The RentCast key wasn't accepted. Check the key in Netlify matches the one in your RentCast dashboard."
+    : e.status === 429 ? "RentCast says we've hit a limit. Check usage in your RentCast dashboard."
+    : e.status === 402 ? "RentCast says the plan or billing needs attention. Check your RentCast dashboard."
+    : e.status === 0 ? "RentCast took too long to answer. Try again in a minute."
+    : "The listing service had a problem. Try again in a minute.";
+  return `${why} (RentCast ${e.status || "no answer"}: ${e.detail.slice(0, 160)})`;
 }

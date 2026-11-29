@@ -4,7 +4,7 @@
 import { getStore } from "@netlify/blobs";
 import type { Config } from "@netlify/functions";
 import { isZip, mapListings } from "../../src/lib/listings";
-import { enabled, ipAllowed, json, rentcast, reserve } from "../lib/rentcast";
+import { enabled, explain, ipAllowed, json, refund, RentCastError, rentcast, reserve } from "../lib/rentcast";
 
 export default async (req: Request) => {
   if (!enabled()) return json({ error: "House search isn't turned on yet." }, 503);
@@ -19,14 +19,21 @@ export default async (req: Request) => {
   if (!ipAllowed(req, 4, "listings")) return json({ error: "You've searched a lot of new areas today. Try again tomorrow." }, 429);
   if (!(await reserve(1))) return json({ error: "This month's free house searches are used up. Areas someone already searched today still work." }, 429);
 
+  let raw: unknown;
   try {
-    const raw = await rentcast("/listings/sale", { zipCode: zip, status: "Active", limit: "500" });
-    const body = { zip, fetchedAt: new Date().toISOString(), listings: mapListings(raw ?? []) };
-    await cache.setJSON(key, body);
+    raw = await rentcast("/listings/sale", { zipCode: zip, status: "Active", limit: "500" });
+  } catch (e) {
+    console.error("listings: RentCast call failed", e);
+    if (e instanceof RentCastError && e.status !== 0 && e.status < 500) await refund(1).catch(() => {});
+    return json({ error: explain(e) }, 502);
+  }
+  try {
+    const body = { zip, fetchedAt: new Date().toISOString(), listings: mapListings(Array.isArray(raw) ? raw : []) };
+    await cache.setJSON(key, body).catch((e) => console.error("listings: cache save failed", e));
     return json(body);
   } catch (e) {
-    console.error("listings failed", e);
-    return json({ error: "The listing service didn't answer. Try again in a minute." }, 502);
+    console.error("listings: reading the answer failed", e);
+    return json({ error: explain(e) }, 500);
   }
 };
 

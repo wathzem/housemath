@@ -3,7 +3,7 @@
 // Data: RentCast API (https://developers.rentcast.io), which allows commercial use and showing data to end users.
 import type { Config } from "@netlify/functions";
 import { looksLikeAddress, mapLookup } from "../../src/lib/lookup";
-import { enabled, ipAllowed, json, rentcast, reserve, usage } from "../lib/rentcast";
+import { enabled, explain, ipAllowed, json, rentcast, reserve, usage } from "../lib/rentcast";
 
 const PER_LOOKUP = 2; // value + rent
 
@@ -30,7 +30,7 @@ export default async (req: Request) => {
     return json(mapLookup(value, rent));
   } catch (e) {
     console.error("lookup failed", e);
-    return json({ error: "The property data service didn't answer. Try again in a minute." }, 502);
+    return json({ error: explain(e) }, 502);
   }
 };
 
