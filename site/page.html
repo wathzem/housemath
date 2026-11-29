@@ -330,6 +330,9 @@ select.txt { appearance: auto; min-height: 44px; }
 .more-f summary { cursor: pointer; font-size: 13.5px; color: var(--accent); font-weight: 600; }
 .more-f[open] summary { margin-bottom: 10px; }
 .more-f .sopts { display: flex; gap: 8px 16px; flex-wrap: wrap; margin-top: 10px; }
+.smsg { margin: 0; font-size: 14px; color: var(--muted); }
+.smsg:empty { display: none; }
+.smsg.bad { color: var(--bad, #c0392b); font-weight: 600; }
 .finder .linkbox { display: grid; gap: 6px; border: 0; margin: 0; }
 .strip { display: flex; justify-content: space-between; align-items: center; gap: 10px 20px; flex-wrap: wrap; padding: 12px 16px; margin: 8px 0 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .strip .facts { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); }
@@ -462,6 +465,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
               <label class="tick"><input type="checkbox" id="sCut"> Price dropped</label>
             </div>
           </details>
+          <p class="smsg" id="searchMsg" role="status" aria-live="polite"></p>
         </form>
         <form class="linkbox" id="linkForm" autocomplete="off" data-fpane="link" hidden>
           <div class="srow">
@@ -535,7 +539,6 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   </div>
 
   <div class="wrap">
-    <p class="hint" id="searchMsg" role="status"></p>
     <div class="results-head" id="resultsHead" hidden>
       <p id="resultsCount"></p>
       <label class="f inline">Sort<select class="txt" id="sSort"><option value="deal">Best deal</option><option value="price">Lowest price</option><option value="cut">Biggest price drop</option><option value="new">Newest</option></select></label>
@@ -1284,12 +1287,12 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   fetch("/api/lookup?status=1", { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : null))
     .then((st) => {
-      if (!st || !st.enabled) { $("#searchMsg").textContent = "Preview: live house search turns on once HouseFlip is online."; return; }
+      if (!st || !st.enabled) return;
       searchOn = true;
       $("#addrForm").hidden = false; $("#soonNote").hidden = true;
       if (!st.remaining) { $("#lookupBtn").disabled = true; $("#lookupMsg").textContent = "This month's lookups are used up. Type the numbers in below."; }
     })
-    .catch(() => { $("#searchMsg").textContent = "Preview: live house search turns on once HouseFlip is online."; });
+    .catch(() => {});
   $("#addrForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = $("#lookupBtn"), msg = $("#lookupMsg");
@@ -1437,17 +1440,19 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     const zip = $("#sZip").value.trim(), msg = $("#searchMsg"), btn = $("#sBtn");
     if (!/^\d{5}$/.test(zip)) { msg.textContent = "Enter a 5-digit ZIP code."; return; }
     store.set("housemath.zip.v1", zip);
-    if (!searchOn) { msg.textContent = "House search starts working once HouseFlip is online with its listing data turned on."; return; }
-    btn.disabled = true; btn.textContent = "Searching…"; msg.textContent = "";
+    const say = (t, bad) => { msg.textContent = t; msg.classList.toggle("bad", !!bad); };
+    btn.disabled = true; btn.textContent = "Searching…"; say(`Looking for homes for sale in ${zip}…`);
     try {
       const r = await fetch("/api/listings?zip=" + zip, { cache: "no-store" });
-      const d = await r.json();
-      if (!r.ok) { msg.textContent = d.error || "Search didn't work. Try again in a minute."; return; }
+      let d = null; try { d = await r.json(); } catch {}
+      if (!d) { say(r.status === 404 ? "House search isn't set up on this site yet. (The search service wasn't found.)" : `Search didn't work (error ${r.status}). Try again in a minute.`, true); return; }
+      if (!r.ok) { say(d.error || `Search didn't work (error ${r.status}). Try again in a minute.`, true); return; }
       found = d.listings || []; foundZip = zip; shown = 24;
-      msg.textContent = found.length ? "" : `No homes for sale found in ${zip} right now.`;
+      say(found.length ? `Found ${found.length} homes for sale in ${zip}. Best deals first.` : `No homes for sale found in ${zip} right now. Try a nearby ZIP.`, !found.length);
       renderHouses();
+      if (found.length) setTimeout(() => $("#resultsHead").scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     } catch {
-      msg.textContent = "Search didn't work. Try again in a minute.";
+      say("Couldn't reach HouseFlip. Check your internet and try again.", true);
     } finally { btn.disabled = false; btn.textContent = "Find deals"; }
   });
   $("#results").addEventListener("click", (e) => {
