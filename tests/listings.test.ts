@@ -11,8 +11,8 @@ describe("mapListings", () => {
       { formattedAddress: "5 Main St", price: 99000, daysOnMarket: "x" },
     ]);
     expect(r).toEqual([
-      { id: "a1", address: "1 Main St, Dayton, OH 45402", city: "Dayton", price: 120000, beds: 3, baths: 1.5, sqft: 1300, yearBuilt: 1955, type: "Single Family", sale: "Foreclosure", daysOnMarket: 12, listedDate: "2026-11-16", priceCut: 15000 },
-      { id: "5 Main St", address: "5 Main St", city: null, price: 99000, beds: null, baths: null, sqft: null, yearBuilt: null, type: null, sale: null, daysOnMarket: null, listedDate: null, priceCut: null },
+      { id: "a1", address: "1 Main St, Dayton, OH 45402", city: "Dayton", price: 120000, beds: 3, baths: 1.5, sqft: 1300, yearBuilt: 1955, type: "Single Family", sale: "Foreclosure", daysOnMarket: 12, listedDate: "2026-11-16", priceCut: 15000, lat: null, lon: null },
+      { id: "5 Main St", address: "5 Main St", city: null, price: 99000, beds: null, baths: null, sqft: null, yearBuilt: null, type: null, sale: null, daysOnMarket: null, listedDate: null, priceCut: null, lat: null, lon: null },
     ]);
   });
   it("returns nothing for junk", () => {
@@ -22,7 +22,7 @@ describe("mapListings", () => {
 });
 
 describe("medianPricePerSqft", () => {
-  const l = (price: number, sqft: number | null, type = "Single Family") => ({ id: String(price), address: "x", city: null, price, beds: null, baths: null, sqft, yearBuilt: null, type, sale: null, daysOnMarket: null, listedDate: null, priceCut: null });
+  const l = (price: number, sqft: number | null, type = "Single Family") => ({ id: String(price), address: "x", city: null, price, beds: null, baths: null, sqft, yearBuilt: null, type, sale: null, daysOnMarket: null, listedDate: null, priceCut: null, lat: null, lon: null });
   it("uses the middle value and skips land and unknown sizes", () => {
     expect(medianPricePerSqft([l(100000, 1000), l(200000, 1000), l(300000, 1000), l(50000, null), l(900000, 1000, "Land")])).toBe(200);
     expect(medianPricePerSqft([l(100000, 1000), l(200000, 1000), l(300000, 1000), l(400000, 1000)])).toBe(250);

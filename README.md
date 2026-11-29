@@ -42,4 +42,10 @@ Set these in Netlify → Site configuration → Environment variables:
 - `RENTCAST_API_KEY`: from https://app.rentcast.io (free Developer plan: 50 requests a month)
 - `RENTCAST_MONTHLY_LIMIT` (optional, default 48): shared cap for both features. A house search uses 1 request (up to 500 homes) and each ZIP's results are kept for the day, so repeat searches are free. An address lookup uses 2. The cap keeps you inside the free plan.
 
+House pictures, tried in this order on each card:
+- `GOOGLE_MAPS_API_KEY` (optional, needs a Google Cloud card): Google Street View. `STREETVIEW_MONTHLY_LIMIT` caps it (default 9000, inside the free monthly allowance). `GOOGLE_MAPS_SIGNING_SECRET` is optional.
+- `MAPILLARY_TOKEN` (optional, free, no card): street photos from Mapillary (CC BY-SA, credited on the card). Get a client token at mapillary.com/dashboard/developers.
+- Otherwise: a public-domain aerial photo from USGS / USDA NAIP. No setup.
+- Each card also links to the house on Zillow ("See photos on Zillow"). Nothing from Zillow is copied.
+
 Without a key the house search shows a "turns on once online" note, the address box stays hidden, and the calculator still works.

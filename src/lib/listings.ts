@@ -15,6 +15,8 @@ export type Listing = {
   daysOnMarket: number | null;
   listedDate: string | null;
   priceCut: number | null; // dollars below the highest earlier asking price in the listing history
+  lat: number | null;
+  lon: number | null;
 };
 
 type Obj = Record<string, unknown>;
@@ -45,10 +47,14 @@ export function mapListings(json: unknown): Listing[] {
       daysOnMarket: dom,
       listedDate: str(r.listedDate)?.slice(0, 10) ?? null,
       priceCut: priceCut(r.history, price),
+      lat: coord(r.latitude, 90),
+      lon: coord(r.longitude, 180),
     });
   }
   return out;
 }
+
+const coord = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= max && v !== 0 ? v : null);
 
 function priceCut(history: unknown, price: number): number | null {
   const prices = Object.values(obj(history)).map((h) => num(obj(h).price)).filter((p): p is number => p != null);

@@ -302,6 +302,10 @@ select.txt { appearance: auto; min-height: 44px; }
 .hphoto.has img { opacity: 1; }
 .hph-none { position: absolute; left: 10px; bottom: 8px; font-size: 11.5px; font-weight: 600; color: var(--muted); background: rgba(255,255,255,.85); padding: 2px 8px; border-radius: 999px; }
 .hphoto.has .hph-none { display: none; }
+.hph-src { position: absolute; right: 8px; bottom: 8px; font-size: 10.5px; color: #fff; background: rgba(15,26,43,.55); padding: 2px 7px; border-radius: 999px; }
+.hph-src:empty { display: none; } .hph-src a { color: inherit; }
+.seephotos { justify-self: start; font-size: 13.5px; font-weight: 600; color: var(--accent); text-decoration: none; padding: 6px 0 0; }
+.seephotos:hover { text-decoration: underline; }
 .house { cursor: pointer; text-align: left; font: inherit; color: var(--fg); }
 .house:hover, .house:focus-visible { border-color: var(--accent); }
 .house .price { font-family: var(--mono); font-size: 24px; margin: 0; }
@@ -1294,7 +1298,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   fetch("/api/lookup?status=1", { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : null))
     .then((st) => {
-      if (st && st.photos) { photosOn = true; if (found.length) renderHouses(); }
+      if (st && st.photos) { photosOn = st.photos; if (found.length) renderHouses(); }
       if (!st || !st.enabled) return;
       searchOn = true;
       $("#addrForm").hidden = false; $("#soonNote").hidden = true;
@@ -1380,7 +1384,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   });
 
   /* ---------- House search ---------- */
-  let found = [], foundZip = "", shown = 24, searchOn = false, photosOn = false;
+  let found = [], foundZip = "", shown = 24, searchOn = false, photosOn = {};
   // Visitors see the first few houses. Members see everything. Until accounts exist nobody is a member;
   // once they do, the server also has to hold the locked houses back, not just this page.
   const FREE_HOUSES = 3, isMember = false;
@@ -1395,6 +1399,34 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     return { l, value, below, maxOffer: a.maxOffer, profit, rehab: a.rehab.total.mid, grade };
   }
   const HOUSE_SVG = `<svg class="hph-draw" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="180" fill="#e6efff"/><rect y="140" width="320" height="40" fill="#cfe8d6"/><path d="M110 92 L160 52 L210 92 Z" fill="#9db7e6"/><rect x="120" y="90" width="80" height="52" fill="#fff"/><rect x="132" y="102" width="18" height="14" fill="#cfe0fb"/><rect x="170" y="102" width="18" height="14" fill="#cfe0fb"/><rect x="152" y="116" width="16" height="26" fill="#9db7e6"/></svg>`;
+  // Pictures: Google Street View when its key is set up, otherwise (or when Google has none) a free
+  // public-domain aerial photo from USGS / USDA NAIP. No key or card needed for the aerial view.
+  function aerialUrl(l) {
+    if (l.lat == null || l.lon == null) return "";
+    const dy = 34 / 111320, dx = 60 / (111320 * Math.cos(l.lat * Math.PI / 180));
+    return "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?" + new URLSearchParams({
+      bbox: [l.lon - dx, l.lat - dy, l.lon + dx, l.lat + dy].map((n) => n.toFixed(6)).join(","), bboxSR: "4326", imageSR: "3857",
+      size: "640,360", format: "jpg", f: "image" });
+  }
+  function photoTag(l, where) {
+    const tries = [];
+    if (photosOn.google) tries.push([`/api/photo?src=google&address=${encodeURIComponent(where)}`, "Street View · Google"]);
+    if (photosOn.mapillary && l.lat != null) tries.push([`/api/photo?src=mapillary&lat=${l.lat}&lon=${l.lon}`, "Street photo · Mapillary"]);
+    const air = aerialUrl(l); if (air) tries.push([air, "Aerial view · USGS"]);
+    if (!tries.length) return "";
+    const [first, label] = tries.shift();
+    return `<img loading="lazy" alt="Picture of ${escapeHtml(l.address)}" src="${escapeHtml(first)}" data-label="${label}" data-next="${escapeHtml(JSON.stringify(tries))}" onload="photoOk(this)" onerror="photoFail(this)">`;
+  }
+  window.photoOk = (img) => {
+    const p = img.parentNode; p.classList.add("has");
+    const src = p.querySelector(".hph-src"), lab = img.dataset.label;
+    src.innerHTML = lab.includes("Mapillary") ? `<a href="https://www.mapillary.com" target="_blank" rel="noopener noreferrer">${lab}</a>` : lab;
+  };
+  window.photoFail = (img) => {
+    let next = []; try { next = JSON.parse(img.dataset.next || "[]"); } catch {}
+    if (!next.length) { img.remove(); return; }
+    const [u, lab] = next.shift(); img.dataset.next = JSON.stringify(next); img.dataset.label = lab; img.src = u;
+  };
   function lockedCards(n) {
     const ghost = `<div class="card locked" aria-hidden="true"><div class="ghostcard" style="display:grid;gap:10px"><div class="bar" style="width:45%;height:20px"></div><div class="bar" style="width:70%"></div><div class="bar" style="width:85%"></div><div class="bar" style="width:60%"></div></div></div>`;
     return ghost.repeat(Math.min(3, n)) + `<div class="lockbox">
@@ -1430,8 +1462,9 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
       if (l.daysOnMarket != null && l.daysOnMarket <= 7) tags.push(`<span class="tag hl">New this week</span>`);
       const facts = [l.beds ? `${l.beds} bd` : "", l.baths ? `${l.baths} ba` : "", l.sqft ? `${l.sqft.toLocaleString()} ft²` : "size unknown", l.yearBuilt ? `built ${l.yearBuilt}` : "", l.daysOnMarket != null ? `${l.daysOnMarket} days listed` : ""].filter(Boolean).join(" · ");
       const where = l.city && !l.address.includes(l.city) ? `${l.address}, ${l.city}` : l.address;
-      return `<button type="button" class="card house" data-house="${found.indexOf(l)}">
-        <div class="hphoto">${HOUSE_SVG}${photosOn ? `<img loading="lazy" alt="Street view of ${escapeHtml(l.address)}" src="/api/photo?address=${encodeURIComponent(where)}" onload="this.parentNode.classList.add('has')" onerror="this.remove()">` : ""}<span class="hph-none">No photo yet</span></div>
+      const zurl = "https://www.zillow.com/homes/" + encodeURIComponent(where.replace(/[#,]/g, " ").trim().replace(/\s+/g, "-")) + "_rb/";
+      return `<div class="card house" role="button" tabindex="0" data-house="${found.indexOf(l)}">
+        <div class="hphoto">${HOUSE_SVG}${photoTag(l, where)}<span class="hph-src"></span><span class="hph-none">No photo yet</span></div>
         <header><div><p class="price">${money(l.price)}</p><div class="facts">${facts}</div></div>${x.value ? `<span class="pill ${x.grade}">${HOUSE_LABEL[x.grade]}</span>` : ""}</header>
         <h3 style="font-size:15px">${escapeHtml(l.address)}</h3>
         ${tags.length ? `<div class="tags">${tags.join("")}</div>` : ""}
@@ -1440,7 +1473,8 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
           <div><small>Max offer</small><span class="num">${money(x.maxOffer)}</span></div>
           <div><small>Flip profit</small><span class="num ${x.profit == null ? "" : x.profit >= 0 ? "pos" : "neg"}">${money(x.profit)}</span></div>
         </div>
-      </button>`;
+        <a class="seephotos" href="${escapeHtml(zurl)}" target="_blank" rel="noopener noreferrer">See photos on Zillow ↗</a>
+      </div>`;
     }).join("") + (locked ? lockedCards(locked) : "") || (found.length ? `<div class="empty">No homes match those filters. Try a higher price or fewer filters.</div>` : "");
     $("#moreBtn").hidden = list.length <= shown;
   }
@@ -1467,6 +1501,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     } finally { btn.disabled = false; btn.textContent = "Find deals"; }
   });
   $("#results").addEventListener("click", (e) => {
+    if (e.target.closest(".seephotos, .hph-src a")) return;
     const b = e.target.closest("[data-house]"); if (!b) return;
     const l = found[+b.dataset.house], ppsf = D.medianPricePerSqft(found.filter((x) => x.type !== "Land"));
     s = Object.assign({}, DEFAULTS, { downPaymentPct: DOWN[mode], mortgageRatePct: RATE[mode], buyClosingPct: mode === "live" ? 3 : 2, repairItems: [], customRepairs: [], comps: [],
@@ -1474,6 +1509,9 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     sqftKnown = !!l.sqft; kind = "home"; openId = null; leaveExample();
     $("#dealName").value = l.address; fillInputs(); update();
     go("calculator");
+  });
+  $("#results").addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-house]")) { e.preventDefault(); e.target.click(); }
   });
   $("#sZip").value = store.get("housemath.zip.v1", "");
 
