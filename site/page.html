@@ -309,6 +309,48 @@ select.txt { appearance: auto; min-height: 44px; }
 
 .brand-flip { color: var(--accent); }
 
+
+/* Compact home screen */
+.hero.lp { padding-block: 28px 8px; gap: 28px; }
+.hero h1 { font-size: clamp(30px, 4.4vw, 48px); }
+.finder { display: grid; gap: 12px; padding: 14px; }
+.ftabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--raised); border-radius: 999px; justify-self: start; }
+.ftabs button { appearance: none; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); padding: 7px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.ftabs button[aria-selected="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(15,26,43,.12); }
+.finder .search { display: grid; gap: 10px; grid-template-columns: 1fr; }
+.finder .search .btn { grid-column: auto; }
+.hero.lp { align-items: start; }
+.hero-art { min-height: 0; }
+.house-art { width: 60%; }
+.hero-art .phone { margin-top: 160px; width: min(275px, 92%); }
+@media (max-width: 1180px) { .hero-art .phone { margin-top: 120px; } }
+.srow { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+.srow > .f { flex: 1 1 130px; min-width: 0; }
+.srow > .btn { flex: 0 0 auto; min-height: 44px; }
+.more-f summary { cursor: pointer; font-size: 13.5px; color: var(--accent); font-weight: 600; }
+.more-f[open] summary { margin-bottom: 10px; }
+.more-f .sopts { display: flex; gap: 8px 16px; flex-wrap: wrap; margin-top: 10px; }
+.finder .linkbox { display: grid; gap: 6px; border: 0; margin: 0; }
+.strip { display: flex; justify-content: space-between; align-items: center; gap: 10px 20px; flex-wrap: wrap; padding: 12px 16px; margin: 8px 0 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.strip .facts { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); }
+.strip .facts b { color: var(--accent); font-size: 16px; margin-right: 3px; }
+.strip .tag { font-size: 12px; }
+.lp-sec { padding-top: 28px; gap: 8px; }
+.lp-sec h2 { font-size: clamp(20px, 2.6vw, 26px); margin-bottom: 4px; }
+.two { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.steps-c, .feats-c { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.steps-c li, .feats-c li { display: flex; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.steps-c svg, .feats-c svg { width: 34px; height: 34px; padding: 7px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); flex: none; }
+.steps-c b, .feats-c b { display: block; font-size: 14.5px; }
+.steps-c span, .feats-c div > span { display: block; font-size: 13px; color: var(--muted); }
+.feats-c .tag { font-size: 10.5px; padding: 1px 6px; vertical-align: middle; margin-left: 4px; }
+.faq { max-width: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 8px; align-items: start; }
+.faq details { padding: 11px 14px; }
+.final-cta { display: flex; justify-content: space-between; align-items: center; gap: 14px 24px; flex-wrap: wrap; text-align: left; padding: 20px 22px; margin: 16px 0 24px; }
+.final-cta h2 { font-size: 20px; margin: 0; }
+@media (max-width: 820px) { .house-art { display: none; } .hero-art .phone { margin: 0; } .hero-art { justify-items: center; } }
+@media (max-width: 560px) { .hero-art { display: none; } }
+
 /* Estimate sheet */
 .sheet { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 74px); }
 @media (max-width: 900px) { .sheet { position: static; } }
@@ -398,12 +440,42 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     <div class="lp-copy">
       <p class="eyebrow">For flippers, landlords and first-time buyers</p>
       <h1>Spot the cheap houses <em>before everyone else</em></h1>
-      <p>HouseFlip checks every home for sale in your ZIP code, runs the numbers on each one, and puts the best deals on top. No spreadsheets. No guessing.</p>
-      <div class="cta-row">
-        <a class="btn big1" href="#searchForm" id="heroFind">Find deals near me</a>
-        <a class="btn ghost big1" href="#pro">Try 7 days free</a>
+      <p>HouseFlip checks every home for sale in your area, runs the numbers on each one, and puts the best deals on top.</p>
+      <div class="panel finder">
+        <div class="ftabs" role="tablist">
+          <button type="button" role="tab" data-ftab="area" aria-selected="true">Search an area</button>
+          <button type="button" role="tab" data-ftab="link" aria-selected="false">Paste a house link</button>
+        </div>
+        <form class="search" id="searchForm" autocomplete="off" data-fpane="area">
+          <div class="srow">
+            <label class="f">ZIP code<input class="txt" id="sZip" inputmode="numeric" maxlength="5" placeholder="45402" required></label>
+            <label class="f">Max price<div class="in"><span class="pre">$</span><input id="sMax" inputmode="numeric" placeholder="Any"></div></label>
+            <button class="btn" type="submit" id="sBtn">Find deals</button>
+          </div>
+          <details class="more-f"><summary>More filters</summary>
+            <div class="srow">
+              <label class="f">Bedrooms<select class="txt" id="sBeds"><option value="0">Any</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
+              <label class="f">Repairs to plan for<select class="txt" id="sWork"></select></label>
+            </div>
+            <div class="sopts">
+              <label class="tick"><input type="checkbox" id="sDistress"> Foreclosures and short sales only</label>
+              <label class="tick"><input type="checkbox" id="sCut"> Price dropped</label>
+            </div>
+          </details>
+        </form>
+        <form class="linkbox" id="linkForm" autocomplete="off" data-fpane="link" hidden>
+          <div class="srow">
+            <label class="f" style="flex:1 1 260px">Zillow, Redfin, Realtor.com or Trulia link, or an address<input class="txt" id="linkInput" placeholder="https://www.zillow.com/homedetails/…"></label>
+            <button class="btn" type="submit">Get estimate</button>
+          </div>
+          <p class="hint" id="linkErr" role="status"></p>
+        </form>
       </div>
       <ul class="checks"><li>7 days free</li><li>Cancel anytime online</li><li>Works on your phone</li></ul>
+      <div class="strip">
+        <div class="facts"><span><b class="num">500</b> homes per search</span><span><b class="num">5</b> numbers per house</span><span><b class="num">3</b> plans compared</span><span><b class="num">7</b> days free</span></div>
+        <div class="tags"><span class="tag">Foreclosures</span><span class="tag">Short sales</span><span class="tag">Price drops</span><span class="tag">New this week</span><span class="tag hl">Auctions soon</span></div>
+      </div>
     </div>
     <div class="hero-art">
       <svg class="house-art" viewBox="0 0 420 340" aria-hidden="true">
@@ -461,38 +533,8 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     </div>
     </div>
   </div>
+
   <div class="wrap">
-    <div class="kinds-strip">
-      <span>Every kind of deal in one feed</span>
-      <div class="tags"><span class="tag">Homes for sale</span><span class="tag">Foreclosures</span><span class="tag">Short sales</span><span class="tag">Price drops</span><span class="tag">New this week</span><span class="tag hl">Auctions soon</span></div>
-    </div>
-    <form class="panel linkbox" id="linkForm" autocomplete="off">
-      <div><h2>Have a house in mind?</h2><p class="hint" style="margin:0">Paste a Zillow, Redfin, Realtor.com or Trulia link, or type the address. You'll get the repairs, max offer and profit.</p></div>
-      <div class="addr-row">
-        <input class="txt" id="linkInput" placeholder="https://www.zillow.com/homedetails/…  or  123 Main St, Dayton, OH" aria-label="House link or address">
-        <button class="btn" type="submit">Get estimate</button>
-      </div>
-      <p class="hint" id="linkErr" role="status"></p>
-    </form>
-    <div class="facts-bar">
-      <div><b class="num">500</b><span>homes checked per ZIP search</span></div>
-      <div><b class="num">5</b><span>numbers on every house: value, repairs, max offer, profit, cash flow</span></div>
-      <div><b class="num">3</b><span>plans compared: flip, rent or live in it</span></div>
-      <div><b class="num">7</b><span>days free to try everything</span></div>
-    </div>
-  </div>
-  <div class="wrap">
-    <form class="panel search" id="searchForm" autocomplete="off">
-      <label class="f">ZIP code<input class="txt" id="sZip" inputmode="numeric" maxlength="5" placeholder="45402" required></label>
-      <label class="f">Max price<div class="in"><span class="pre">$</span><input id="sMax" inputmode="numeric" placeholder="Any"></div></label>
-      <label class="f">Bedrooms<select class="txt" id="sBeds"><option value="0">Any</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
-      <label class="f">Repairs to plan for<select class="txt" id="sWork"></select></label>
-      <div class="sopts">
-        <label class="tick"><input type="checkbox" id="sDistress"> Foreclosures and short sales only</label>
-        <label class="tick"><input type="checkbox" id="sCut"> Price dropped</label>
-      </div>
-      <button class="btn" type="submit" id="sBtn">Find deals</button>
-    </form>
     <p class="hint" id="searchMsg" role="status"></p>
     <div class="results-head" id="resultsHead" hidden>
       <p id="resultsCount"></p>
@@ -504,30 +546,32 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   </div>
 
   <div class="wrap lp-sec">
-    <p class="eyebrow">How it works</p>
-    <h2>Three steps to your next deal</h2>
-    <div class="steps">
-      <div class="step-card"><span class="stepn">1</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><h3>Pick your area</h3><p>Type a ZIP code, your budget and how much work you're willing to do.</p></div>
-      <div class="step-card"><span class="stepn">2</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 15l3.5-4 3 2.5L18 8"/></svg><h3>See every house scored</h3><p>Each home gets a value, repair cost, max offer and profit. The cheapest deals rise to the top.</p></div>
-      <div class="step-card"><span class="stepn">3</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l4 4 8-8"/><path d="M14 17l2 2 5-5"/></svg><h3>Offer with confidence</h3><p>Open any house in the calculator, fine-tune the numbers, save it, and know your walk-away price.</p></div>
-    </div>
-  </div>
-
-  <div class="wrap lp-sec">
-    <p class="eyebrow">Why HouseFlip</p>
-    <h2>Your edge on every house</h2>
-    <div class="feats">
-      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5 12 4h7.5v7.5L11 20z"/><circle cx="16" cy="8" r="1.4"/></svg><div><h3>Below-market finder</h3><p>Compares every asking price with what homes in that ZIP usually sell for, so underpriced houses stand out.</p></div></div>
-      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6 3-3 5 5"/><path d="M19 10v4h-4"/></svg><div><h3>Price drops and foreclosures</h3><p>Filter to foreclosures, short sales and homes that just dropped their price.</p></div></div>
-      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg><div><h3>Repairs and profit, done for you</h3><p>Repair estimates by how much work it needs, plus the 70% rule max offer and real profit after every cost.</p></div></div>
-      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><div><h3>Same-day alerts <span class="tag hl">Coming soon</span></h3><p>Save your areas and get an email the day a house worth a look is posted.</p></div></div>
-      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6M11 7l6 6M12.5 5.5l-4 4M18.5 11.5l-4 4"/><path d="M10.5 11.5 4 18"/></svg><div><h3>Auctions by county <span class="tag hl">Coming soon</span></h3><p>Sheriff and tax sales gathered in one list with sale dates.</p></div></div>
+    <div class="two">
+      <div>
+        <p class="eyebrow">How it works</p>
+        <h2>Three steps to your next deal</h2>
+        <ol class="steps-c">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><div><b>Pick your area</b><span>ZIP code, budget and how much work you'll do.</span></div></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 15l3.5-4 3 2.5L18 8"/></svg><div><b>See every house scored</b><span>Value, repairs, max offer and profit. Cheapest deals first.</span></div></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l4 4 8-8"/><path d="M14 17l2 2 5-5"/></svg><div><b>Offer with confidence</b><span>Fine-tune any house, save it, know your walk-away price.</span></div></li>
+        </ol>
+      </div>
+      <div>
+        <p class="eyebrow">Why HouseFlip</p>
+        <h2>Your edge on every house</h2>
+        <ul class="feats-c">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5 12 4h7.5v7.5L11 20z"/><circle cx="16" cy="8" r="1.4"/></svg><div><b>Below-market finder</b><span>Underpriced houses stand out against the area price.</span></div></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6 3-3 5 5"/><path d="M19 10v4h-4"/></svg><div><b>Price drops and foreclosures</b><span>Filter to the motivated sellers.</span></div></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg><div><b>Repairs and profit, done for you</b><span>70% rule max offer and profit after every cost.</span></div></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><div><b>Same-day alerts <span class="tag hl">Soon</span></b><span>An email the day a deal is posted in your area.</span></div></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6M11 7l6 6M12.5 5.5l-4 4M18.5 11.5l-4 4"/><path d="M10.5 11.5 4 18"/></svg><div><b>Auctions by county <span class="tag hl">Soon</span></b><span>Sheriff and tax sales with sale dates.</span></div></li>
+        </ul>
+      </div>
     </div>
   </div>
 
   <div class="wrap lp-sec">
     <p class="eyebrow">Questions</p>
-    <h2>Good to know</h2>
     <div class="faq">
       <details><summary>Where do the houses come from?</summary><p>Homes listed for sale, from RentCast, a licensed property data provider. HouseFlip doesn't make up listings.</p></details>
       <details><summary>How does HouseFlip know a house is cheap?</summary><p>It compares the price per square foot with other homes for sale in the same ZIP, then subtracts the repair cost you choose. It's a starting point, so always check recent sales before you offer.</p></details>
@@ -536,14 +580,9 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
       <details><summary>Will you remind me before I'm charged?</summary><p>Yes. We email you 3 days before your first charge.</p></details>
       <details><summary>Is this financial advice?</summary><p>No. HouseFlip gives estimates to help you decide what to look at. Check repairs, value and loan terms with licensed pros before you buy.</p></details>
     </div>
-  </div>
-
-  <div class="wrap lp-sec">
     <div class="final-cta">
-      <h2>Ready to find your next deal?</h2>
-      <p>Get every deal in your area <b>free for 7 days</b>.</p>
+      <div><h2>Ready to find your next deal?</h2><p>Every deal in your area, <b>free for 7 days</b>. Then from $19 a month. Cancel anytime.</p></div>
       <a class="btn big1" href="#pro">Start my free trial</a>
-      <p class="fine" style="margin:0">Then from $19 a month. Cancel anytime.</p>
     </div>
   </div>
 </section>
@@ -1298,7 +1337,11 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     if (VIEWS.includes(v)) { e.preventDefault(); go(v); }
   });
   window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (VIEWS.includes(v)) go(v, false); });
-  $("#heroFind").addEventListener("click", (e) => { e.preventDefault(); $("#searchForm").scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => $("#sZip").focus({ preventScroll: true }), 400); });
+  $$("[data-ftab]").forEach((b) => b.addEventListener("click", () => {
+    $$("[data-ftab]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    $$("[data-fpane]").forEach((f) => { f.hidden = f.dataset.fpane !== b.dataset.ftab; });
+    (b.dataset.ftab === "link" ? $("#linkInput") : $("#sZip")).focus();
+  }));
   go(location.hash.slice(1), false);
 
   /* ---------- Paste a link or address ---------- */
