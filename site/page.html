@@ -295,6 +295,13 @@ select.txt { appearance: auto; min-height: 44px; }
 .results-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0 10px; }
 .results-head p { margin: 0; font-weight: 600; }
 .f.inline { display: flex; align-items: center; gap: 8px; }
+.house { padding-top: 0; overflow: hidden; }
+.hphoto { position: relative; margin: 0 -18px 4px; aspect-ratio: 16 / 9; background: var(--raised); overflow: hidden; }
+.hphoto svg, .hphoto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.hphoto img { opacity: 0; transition: opacity .25s; }
+.hphoto.has img { opacity: 1; }
+.hph-none { position: absolute; left: 10px; bottom: 8px; font-size: 11.5px; font-weight: 600; color: var(--muted); background: rgba(255,255,255,.85); padding: 2px 8px; border-radius: 999px; }
+.hphoto.has .hph-none { display: none; }
 .house { cursor: pointer; text-align: left; font: inherit; color: var(--fg); }
 .house:hover, .house:focus-visible { border-color: var(--accent); }
 .house .price { font-family: var(--mono); font-size: 24px; margin: 0; }
@@ -1287,6 +1294,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   fetch("/api/lookup?status=1", { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : null))
     .then((st) => {
+      if (st && st.photos) { photosOn = true; if (found.length) renderHouses(); }
       if (!st || !st.enabled) return;
       searchOn = true;
       $("#addrForm").hidden = false; $("#soonNote").hidden = true;
@@ -1372,7 +1380,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   });
 
   /* ---------- House search ---------- */
-  let found = [], foundZip = "", shown = 24, searchOn = false;
+  let found = [], foundZip = "", shown = 24, searchOn = false, photosOn = false;
   // Visitors see the first few houses. Members see everything. Until accounts exist nobody is a member;
   // once they do, the server also has to hold the locked houses back, not just this page.
   const FREE_HOUSES = 3, isMember = false;
@@ -1386,6 +1394,7 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     const grade = profit == null ? "incomplete" : a.maxOffer != null && l.price <= a.maxOffer ? "strong" : profit > 0 ? "maybe" : "pass";
     return { l, value, below, maxOffer: a.maxOffer, profit, rehab: a.rehab.total.mid, grade };
   }
+  const HOUSE_SVG = `<svg class="hph-draw" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="180" fill="#e6efff"/><rect y="140" width="320" height="40" fill="#cfe8d6"/><path d="M110 92 L160 52 L210 92 Z" fill="#9db7e6"/><rect x="120" y="90" width="80" height="52" fill="#fff"/><rect x="132" y="102" width="18" height="14" fill="#cfe0fb"/><rect x="170" y="102" width="18" height="14" fill="#cfe0fb"/><rect x="152" y="116" width="16" height="26" fill="#9db7e6"/></svg>`;
   function lockedCards(n) {
     const ghost = `<div class="card locked" aria-hidden="true"><div class="ghostcard" style="display:grid;gap:10px"><div class="bar" style="width:45%;height:20px"></div><div class="bar" style="width:70%"></div><div class="bar" style="width:85%"></div><div class="bar" style="width:60%"></div></div></div>`;
     return ghost.repeat(Math.min(3, n)) + `<div class="lockbox">
@@ -1420,7 +1429,9 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
       if (l.priceCut) tags.push(`<span class="tag hl">Was ${money(l.price + l.priceCut)}</span>`);
       if (l.daysOnMarket != null && l.daysOnMarket <= 7) tags.push(`<span class="tag hl">New this week</span>`);
       const facts = [l.beds ? `${l.beds} bd` : "", l.baths ? `${l.baths} ba` : "", l.sqft ? `${l.sqft.toLocaleString()} ft²` : "size unknown", l.yearBuilt ? `built ${l.yearBuilt}` : "", l.daysOnMarket != null ? `${l.daysOnMarket} days listed` : ""].filter(Boolean).join(" · ");
+      const where = l.city && !l.address.includes(l.city) ? `${l.address}, ${l.city}` : l.address;
       return `<button type="button" class="card house" data-house="${found.indexOf(l)}">
+        <div class="hphoto">${HOUSE_SVG}${photosOn ? `<img loading="lazy" alt="Street view of ${escapeHtml(l.address)}" src="/api/photo?address=${encodeURIComponent(where)}" onload="this.parentNode.classList.add('has')" onerror="this.remove()">` : ""}<span class="hph-none">No photo yet</span></div>
         <header><div><p class="price">${money(l.price)}</p><div class="facts">${facts}</div></div>${x.value ? `<span class="pill ${x.grade}">${HOUSE_LABEL[x.grade]}</span>` : ""}</header>
         <h3 style="font-size:15px">${escapeHtml(l.address)}</h3>
         ${tags.length ? `<div class="tags">${tags.join("")}</div>` : ""}

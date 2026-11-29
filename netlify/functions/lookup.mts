@@ -10,9 +10,10 @@ const PER_LOOKUP = 2; // value + rent
 export default async (req: Request) => {
   const url = new URL(req.url);
   if (url.searchParams.has("status")) {
-    if (!enabled()) return json({ enabled: false, remaining: 0, searchesLeft: 0 });
+    const photos = Boolean((process.env.GOOGLE_MAPS_API_KEY ?? "").trim());
+    if (!enabled()) return json({ enabled: false, remaining: 0, searchesLeft: 0, photos });
     const { left } = await usage();
-    return json({ enabled: true, remaining: Math.floor(left / PER_LOOKUP), searchesLeft: left });
+    return json({ enabled: true, remaining: Math.floor(left / PER_LOOKUP), searchesLeft: left, photos });
   }
   if (!enabled()) return json({ error: "Address lookup isn't turned on yet." }, 503);
 
