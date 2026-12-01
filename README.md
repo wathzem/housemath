@@ -31,7 +31,7 @@ Netlify (free): connect this repository. `netlify.toml` already sets the build c
 
 ## Roadmap
 
-1. ~~Address lookup~~ and ~~house search by ZIP~~ (done, need a RentCast key).
+1. ~~Address lookup~~ and ~~house search by ZIP~~ (done, on with the RentCast key set in Netlify).
 2. Accounts and a Pro plan (Stripe): unlimited saved deals, house and price-drop alerts by email.
 3. County sheriff and tax sale lists, added county by county from public sources.
 
